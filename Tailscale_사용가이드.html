@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tailscale 사용 가이드 — 목적·활용 분야·적용 기술·설치 운영</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>:root{
+  --ink:#1E2B3A; --muted:#5B6875; --paper:#FFFFFF; --wash:#F2F4F6; --line:#D5DBE1;
+  --blue:#2E5B88; --blue-soft:#E6EEF6; --amber:#9A5F0E; --amber-soft:#FBF1E1;
+  --green:#2F7552; --green-soft:#E5F2EB; --red:#A33A2E; --red-soft:#F8E7E4;
+  --font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;max-width:1220px;margin:0 auto;padding:48px 32px 96px}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:13.5px;max-height:calc(100vh - 48px);overflow:auto}
+nav.toc p{margin:0 0 10px;font-weight:600;color:var(--muted)}
+nav.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+nav.toc ol ol{border-left:none;margin-left:12px;font-size:12.5px}
+nav.toc a{display:block;padding:4px 0 4px 14px;margin-left:-2px;border-left:2px solid transparent;color:var(--muted);text-decoration:none}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--blue);border-left-color:var(--blue);outline:none}
+main{max-width:920px;min-width:0}
+header.doc{border-bottom:3px solid var(--ink);padding-bottom:28px;margin-bottom:40px}
+header.doc .org{font-size:14px;color:var(--blue);font-weight:600;margin:0 0 12px}
+header.doc h1{font-size:32px;line-height:1.3;margin:0 0 14px;font-weight:700;letter-spacing:-.02em}
+header.doc .lead{font-size:16px;color:var(--muted);margin:0 0 24px;max-width:66ch}
+dl.meta{display:grid;grid-template-columns:repeat(4,auto);gap:4px 28px;margin:0;font-size:13.5px;justify-content:start}
+dl.meta dt{color:var(--muted)} dl.meta dd{margin:0;font-weight:600}
+.draft{display:inline-block;background:var(--amber-soft);color:var(--amber);font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:3px;margin-left:8px;vertical-align:middle}
+section.ch{margin:0 0 64px;scroll-margin-top:24px}
+.ch-label{font-size:12.5px;font-weight:700;letter-spacing:.08em;color:var(--blue);margin:0 0 2px}
+h2{font-size:24px;margin:0 0 6px;letter-spacing:-.01em;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sub{color:var(--muted);margin:10px 0 20px;max-width:72ch}
+h3{font-size:17px;margin:32px 0 10px;scroll-margin-top:24px}
+h3 .n{color:var(--blue);margin-right:8px}
+h4{font-size:15px;margin:22px 0 8px}
+p{max-width:74ch}
+code{font-family:var(--mono);font-size:.9em;background:var(--wash);padding:1px 5px;border-radius:3px}
+/* ORED */
+.ored{display:grid;grid-template-columns:132px 1fr;border-top:1px solid var(--ink)}
+.ored > div{padding:16px 0;border-bottom:1px solid var(--line)}
+.ored .k{font-weight:700;padding-right:16px}
+.ored .k small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.ored .v p{margin:0 0 6px} .ored .v ul,.ored .v ol{margin:4px 0 0;padding-left:20px}
+.verdict{display:inline-block;font-weight:700;padding:2px 10px;border-radius:3px;margin-right:6px}
+.v-no{background:var(--red-soft);color:var(--red)} .v-cond{background:var(--amber-soft);color:var(--amber)} .v-ok{background:var(--green-soft);color:var(--green)}
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:4px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{background:var(--wash);font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:3px;white-space:nowrap}
+.t-in{background:var(--green-soft);color:var(--green)} .t-chk{background:var(--amber-soft);color:var(--amber)} .t-add{background:var(--red-soft);color:var(--red)} .t-info{background:var(--blue-soft);color:var(--blue)}
+/* figures */
+figure{margin:16px 0;border:1px solid var(--line);border-radius:4px;padding:12px;background:var(--wash)}
+figure img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:2px;background:#fff}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+figcaption b{color:var(--ink)}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.shots figure{margin:0;padding:8px}
+.shots figcaption{font-size:12.5px}
+/* steps */
+ol.steps{list-style:none;counter-reset:st;margin:12px 0;padding:0;border-top:2px solid var(--ink)}
+ol.steps > li{counter-increment:st;display:grid;grid-template-columns:40px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+ol.steps > li::before{content:counter(st);font-weight:700;font-size:18px;color:var(--blue);line-height:1.5}
+ol.steps .exp{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+/* code */
+.code{margin:12px 0;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.code .h{padding:6px 12px;background:var(--wash);font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line)}
+.code pre{margin:0;padding:12px;overflow-x:auto;font-size:13px;line-height:1.6;font-family:var(--mono);background:#FBFCFD}
+/* callouts */
+.call{margin:12px 0;padding:10px 14px;border-left:3px solid var(--blue);background:var(--blue-soft);font-size:14px;max-width:none}
+.call.warn{border-left-color:var(--amber);background:var(--amber-soft)}
+.call.stop{border-left-color:var(--red);background:var(--red-soft)}
+.call.ok{border-left-color:var(--green);background:var(--green-soft)}
+.call p{margin:4px 0;max-width:none}
+/* terms */
+dl.terms{display:grid;grid-template-columns:150px 1fr;margin:12px 0;border-top:2px solid var(--ink)}
+dl.terms dt,dl.terms dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+dl.terms dt{font-weight:600;padding-right:12px}
+/* diagram */
+.diagram{font-family:var(--mono);font-size:13px;line-height:1.5;background:#FBFCFD;border:1px solid var(--line);border-radius:4px;padding:14px;overflow-x:auto;white-space:pre}
+/* checklist */
+ul.check{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+ul.check li{display:grid;grid-template-columns:28px 1fr 220px;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+ul.check input[type=checkbox]{width:18px;height:18px;margin-top:3px;accent-color:var(--blue)}
+ul.check .d{font-size:13px;color:var(--muted);display:block}
+ul.check input[type=text]{width:100%;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:3px}
+/* flow */
+ol.flow{list-style:none;counter-reset:f;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink)}
+ol.flow li{counter-increment:f;padding:14px 14px 14px 0;font-size:14px;border-bottom:1px solid var(--line)}
+ol.flow li + li{padding-left:14px;border-left:1px solid var(--line)}
+ol.flow li::before{content:counter(f);display:block;font-size:22px;font-weight:700;color:var(--blue);line-height:1.2;margin-bottom:4px}
+ol.flow b{display:block;margin-bottom:2px}
+.refs{font-size:13.5px} .refs li{margin:4px 0} .refs a{color:var(--blue)}
+footer{border-top:1px solid var(--line);padding-top:18px;font-size:13px;color:var(--muted)}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;padding:28px 18px 64px;gap:0}
+  nav.toc{display:none}
+  header.doc h1{font-size:26px}
+  dl.meta{grid-template-columns:auto auto}
+  .ored,dl.terms{grid-template-columns:1fr}
+  ol.flow{grid-template-columns:1fr 1fr}
+  ul.check li{grid-template-columns:28px 1fr} ul.check li input[type=text]{grid-column:2}
+}
+@media print{
+  nav.toc{display:none!important}
+  .wrap{display:block;padding:0}
+  section.ch{break-before:page}
+  figure,table,.code{break-inside:avoid}
+  body{font-size:12.5px}
+}
+
+svg.fig{display:block;width:100%;height:auto;background:#fff;border-radius:2px;font-family:var(--font)}
+svg.fig text{font-size:13px;fill:#1E2B3A}
+svg.fig .sm{font-size:11.5px;fill:#5B6875}
+svg.fig .b{font-weight:700}
+.pat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.pat figure{margin:0}
+.uses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--ink)}
+.use{padding:16px 18px 16px 0;border-bottom:1px solid var(--line)}
+.use:nth-child(odd){border-right:1px solid var(--line)}
+.use:nth-child(even){padding-left:18px}
+.use h4{margin:0 0 4px;font-size:15px}
+.use .tech{font-size:12.5px;color:var(--blue);font-weight:600}
+.use ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+@media (max-width:900px){.pat,.uses{grid-template-columns:1fr}.use:nth-child(odd){border-right:none}.use:nth-child(even){padding-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="목차">
+  <p>목차</p>
+  <ol>
+    <li><a href="#summary">요약 (ORED)</a></li>
+    <li><a href="#ch1">1장. Tailscale 개요와 목적</a>
+      <ol><li><a href="#ch1-1">1.1 무엇인가</a></li><li><a href="#ch1-2">1.2 해결하는 문제</a></li><li><a href="#ch1-3">1.3 도입 판단 기준</a></li></ol></li>
+    <li><a href="#ch2">2장. 활용 분야와 예시</a></li>
+    <li><a href="#ch3">3장. 적용 기술</a>
+      <ol><li><a href="#ch3-1">3.1 WireGuard 암호화</a></li><li><a href="#ch3-2">3.2 제어 평면·데이터 평면</a></li><li><a href="#ch3-3">3.3 NAT 통과·DERP 중계</a></li><li><a href="#ch3-4">3.4 ID 기반 인증·접근 제어</a></li><li><a href="#ch3-5">3.5 주소·이름 (MagicDNS)</a></li><li><a href="#ch3-6">3.6 확장 기능</a></li><li><a href="#ch3-7">3.7 용어</a></li></ol></li>
+    <li><a href="#ch4">4장. 구성 유형</a></li>
+    <li><a href="#ch5">5장. 준비</a></li>
+    <li><a href="#ch6">6장. 접속 대상 기기 설치</a></li>
+    <li><a href="#ch7">7장. 서브넷 라우터 설정</a></li>
+    <li><a href="#ch8">8장. 사용자 기기 설치·접속</a></li>
+    <li><a href="#ch9">9장. 접근 제어·보안</a></li>
+    <li><a href="#ch10">10장. 운영·문제 해결</a></li>
+    <li><a href="#ch11">11장. 자주 묻는 질문</a></li>
+    <li><a href="#ch12c">12장. 참고: Cloudflare와 비교</a></li>
+    <li><a href="#appA">부록 A. 적용 예시</a></li>
+    <li><a href="#ch12">참고 자료·변경이력</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="doc">
+  <p class="org">네트워크 원격 접속 기술 매뉴얼</p>
+  <h1>Tailscale 사용 가이드<span class="draft">v2.1</span></h1>
+  <p class="lead">Tailscale은 흩어져 있는 PC·서버·현장 장비·사무실 망을 하나의 안전한 사설망으로 묶어 주는 WireGuard 기반 메시(mesh) VPN입니다. 이 매뉴얼은 Tailscale을 쓰는 목적과 활용 분야, 그 바탕이 되는 기술(암호화, NAT 통과, ID 기반 접근 제어)을 설명하고, 설치부터 운영까지 처음 쓰는 사람이 따라 할 수 있는 절차를 담았습니다.</p>
+  <dl class="meta">
+    <dt>작성자</dt><dd>강현광 (㈜엔이에스)</dd>
+    <dt>대상 독자</dt><dd>IT 담당자, 개발·유지보수 인력, 원격 사용자</dd>
+    <dt>작성일</dt><dd>2026. 12. 6.</dd>
+    <dt>기준</dt><dd>Tailscale 공식 문서 (2026.12)</dd>
+  </dl>
+</header>
+
+<!-- 요약 -->
+<section class="ch" id="summary">
+  <h2>요약</h2>
+  <p class="sub">목적, 결론, 근거, 도입 시 결정 사항 순서로 정리했습니다.</p>
+  <div class="ored">
+    <div class="k">목적<small>Objective</small></div>
+    <div class="v"><p>위치와 망 환경이 서로 다른 기기들을 마치 같은 사무실 LAN에 있는 것처럼 <b>안전하게 연결</b>합니다.</p>
+      <ul>
+        <li>원격 근무자의 사내 시스템 접속</li>
+        <li>서버·클라우드 관리 (SSH, 원격 데스크톱)</li>
+        <li>해외 지사·생산 현장 시스템의 원격 유지보수</li>
+        <li>IoT·현장 장비 접근, 사이트 간 망 연결</li>
+      </ul></div>
+    <div class="k">결론<small>Result</small></div>
+    <div class="v"><p>Tailscale은 <b>방화벽 포트를 열지 않고, 공인 IP나 라우터 설정 없이</b> 기기끼리 종단 간 암호화로 직접 연결합니다. 누가 무엇에 접속할 수 있는지는 회사 계정(ID)을 기준으로 한 곳에서 관리합니다.</p>
+      <p>특히 효과가 큰 경우는 다음과 같습니다. ① 망을 직접 통제할 수 없을 때(현지 ISP 장비, CGNAT, 임대 사무실), ② 지점·현장이 여러 곳일 때, ③ 소수 인력이 다수 시스템을 원격 관리해야 할 때. 설치는 기기당 몇 분이면 끝납니다.</p></div>
+    <div class="k">근거<small>Evidence</small></div>
+    <div class="v"><ul>
+      <li>WireGuard 암호화: 개인키가 기기 밖으로 나가지 않아, 중간의 어떤 서버도 트래픽 내용을 볼 수 없음 (3.1절)</li>
+      <li>제어와 데이터 분리: 조정 서버는 키와 정책만 나눠 주고, 업무 트래픽은 기기끼리 직접 오감 (3.2절)</li>
+      <li>NAT 통과(STUN/ICE)로 직접 연결하고, 직접 연결이 안 될 때만 암호화된 DERP 중계를 씀 (3.3절)</li>
+      <li>기존 SSO(OAuth2·OIDC·SAML)로 인증하고, 중앙 정책(ACL)을 각 기기가 직접 집행함 (3.4절)</li>
+    </ul></div>
+    <div class="k">결정<small>Decision</small></div>
+    <div class="v"><ol>
+      <li><b>로그인 계정:</b> 개인 메일이 아닌 회사 도메인 계정(Google Workspace·Microsoft 365 등) 사용</li>
+      <li><b>요금제:</b> 무료 Personal 요금제는 비상업용이므로, 업무용은 유료 요금제를 검토</li>
+      <li><b>접근 정책:</b> 사용자 그룹별로 접속 가능한 기기·포트를 정한 뒤 운영 시작 (9장)</li>
+      <li><b>관리자 지정:</b> 담당자 1명과 예비 1명</li>
+    </ol></div>
+  </div>
+</section>
+
+<!-- 1장 -->
+<section class="ch" id="ch1">
+  <p class="ch-label">CHAPTER 1</p>
+  <h2>Tailscale 개요와 목적</h2>
+  <p class="sub">Tailscale이 무엇이고 어떤 문제를 해결하는지, 언제 쓰면 좋은지 정리합니다.</p>
+
+  <h3 id="ch1-1"><span class="n">1.1</span>무엇인가</h3>
+  <p>Tailscale은 오픈소스 VPN 프로토콜인 <b>WireGuard</b> 위에 <b>자동 키 관리, NAT 통과, ID 기반 접근 제어</b>를 더한 서비스입니다. 기기마다 앱을 설치하고 회사 계정으로 로그인하면, 같은 계정 조직에 속한 기기들이 <b>tailnet</b>이라는 하나의 사설망으로 묶입니다. 각 기기는 어느 망에 있든 바뀌지 않는 사설 주소(<code>100.x.y.z</code>)와 이름을 받습니다.</p>
+  <figure>
+    <svg class="fig" viewBox="0 0 880 270" role="img" aria-label="기존 허브앤스포크 VPN과 Tailscale 메시 비교">
+      <rect x="10" y="10" width="420" height="250" rx="6" fill="#F2F4F6"/>
+      <rect x="450" y="10" width="420" height="250" rx="6" fill="#E6EEF6"/>
+      <text x="220" y="36" text-anchor="middle" class="b">기존 VPN (허브앤스포크)</text>
+      <text x="660" y="36" text-anchor="middle" class="b">Tailscale (메시)</text>
+      <!-- hub -->
+      <g stroke="#9A5F0E" stroke-width="2">
+        <line x1="220" y1="145" x2="90" y2="85"/><line x1="220" y1="145" x2="350" y2="85"/>
+        <line x1="220" y1="145" x2="90" y2="215"/><line x1="220" y1="145" x2="350" y2="215"/>
+      </g>
+      <rect x="160" y="125" width="120" height="40" rx="5" fill="#FBF1E1" stroke="#9A5F0E"/>
+      <text x="220" y="150" text-anchor="middle">VPN 서버(중앙)</text>
+      <g fill="#fff" stroke="#1E2B3A"><rect x="45" y="68" width="90" height="34" rx="4"/><rect x="305" y="68" width="90" height="34" rx="4"/><rect x="45" y="198" width="90" height="34" rx="4"/><rect x="305" y="198" width="90" height="34" rx="4"/></g>
+      <text x="90" y="90" text-anchor="middle">재택 PC</text><text x="350" y="90" text-anchor="middle">본사 서버</text>
+      <text x="90" y="220" text-anchor="middle">지사 PC</text><text x="350" y="220" text-anchor="middle">현장 장비</text>
+      <text x="220" y="252" text-anchor="middle" class="sm">모든 트래픽이 중앙을 거침 · 포트 개방·공인 IP 필요</text>
+      <!-- mesh -->
+      <g stroke="#2F7552" stroke-width="2">
+        <line x1="530" y1="85" x2="790" y2="85"/><line x1="530" y1="215" x2="790" y2="215"/>
+        <line x1="530" y1="85" x2="530" y2="215"/><line x1="790" y1="85" x2="790" y2="215"/>
+        <line x1="530" y1="85" x2="790" y2="215"/><line x1="790" y1="85" x2="530" y2="215"/>
+      </g>
+      <g stroke="#2E5B88" stroke-dasharray="4 4" stroke-width="1.2">
+        <line x1="660" y1="62" x2="530" y2="85"/><line x1="660" y1="62" x2="790" y2="85"/>
+      </g>
+      <rect x="610" y="46" width="100" height="24" rx="12" fill="#fff" stroke="#2E5B88"/>
+      <text x="660" y="63" text-anchor="middle" class="sm">조정 서버</text>
+      <g fill="#fff" stroke="#1E2B3A"><rect x="485" y="68" width="90" height="34" rx="4"/><rect x="745" y="68" width="90" height="34" rx="4"/><rect x="485" y="198" width="90" height="34" rx="4"/><rect x="745" y="198" width="90" height="34" rx="4"/></g>
+      <text x="530" y="90" text-anchor="middle">재택 PC</text><text x="790" y="90" text-anchor="middle">본사 서버</text>
+      <text x="530" y="220" text-anchor="middle">지사 PC</text><text x="790" y="220" text-anchor="middle">현장 장비</text>
+      <text x="660" y="252" text-anchor="middle" class="sm">기기끼리 직접 암호화 연결 · 조정 서버는 키·정책만 전달</text>
+    </svg>
+    <figcaption><b>그림 1-1.</b> 허브앤스포크 VPN과 Tailscale 메시 구조 비교 (Tailscale 공식 블로그 「How Tailscale works」의 설명을 바탕으로 다시 그림)</figcaption>
+  </figure>
+
+  <h3 id="ch1-2"><span class="n">1.2</span>해결하는 문제</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>기존 방식의 어려움</th><th>Tailscale의 해결 방식</th></tr></thead>
+    <tbody>
+      <tr><td>외부 접속을 위해 라우터 포트포워딩·공인 IP·DDNS가 필요하고, 라우터 관리 권한이 없으면 아예 불가</td><td>기기가 <b>밖으로 나가는 연결</b>만으로 서로를 찾아 연결하므로 라우터 설정이 필요 없음</td></tr>
+      <tr><td>CGNAT·이중 NAT 환경에서는 외부에서 들어오는 접속이 불가</td><td>NAT 통과 기술로 직접 연결하고, 안 되면 중계 서버로 우회</td></tr>
+      <tr><td>VPN 서버 구축, 인증서·설정 파일 배포, 계정 관리 부담</td><td>회사 SSO 계정으로 로그인. 키는 자동 생성·교환</td></tr>
+      <tr><td>중앙 VPN 서버를 거치면서 느려지고, 그 서버가 단일 장애점이 됨</td><td>기기끼리 직접 통신 (메시)</td></tr>
+      <tr><td>VPN에 붙으면 내부망 전체가 열리는 과도한 권한</td><td>사용자·그룹 단위로 기기와 포트를 지정하는 최소 권한 정책</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="ch1-3"><span class="n">1.3</span>도입 판단 기준</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>상황</th><th>적합도</th><th>비고</th></tr></thead>
+    <tbody>
+      <tr><td>현지 라우터·ISP 장비 권한이 없거나 CGNAT 환경</td><td><span class="tag t-in">매우 적합</span></td><td>포트포워딩 대안으로 가장 효과적</td></tr>
+      <tr><td>여러 지점·현장·클라우드를 소수 인력이 관리</td><td><span class="tag t-in">매우 적합</span></td><td>기기 목록과 정책을 한 화면에서 관리</td></tr>
+      <tr><td>원격 근무자의 사내 시스템 접속</td><td><span class="tag t-in">적합</span></td><td>기존 VPN을 대체하거나 보완</td></tr>
+      <tr><td>불특정 다수 고객에게 웹 서비스를 공개</td><td><span class="tag t-chk">제한적</span></td><td>Tailscale은 내부 접속이 주 용도. 공개 서비스는 일반 호스팅을 쓰고, 소규모 공개는 Funnel 검토 (3.6절)</td></tr>
+      <tr><td>보안 정책상 외부 업체가 운영하는 제어 서버를 쓸 수 없음</td><td><span class="tag t-chk">검토 필요</span></td><td>조정 서버를 직접 운영하는 오픈소스(Headscale)나 기존 VPN 검토</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 2장 -->
+<section class="ch" id="ch2">
+  <p class="ch-label">CHAPTER 2</p>
+  <h2>활용 분야와 예시</h2>
+  <p class="sub">활용 분야별 대표 예시와 이때 쓰는 기능입니다. 기능 설명은 3장, 구성 방법은 4장을 참고하십시오.</p>
+  <div class="uses">
+    <div class="use"><h4>① 원격 근무·사내 시스템 접속</h4><span class="tech">기기 간 직접 연결 · 서브넷 라우터</span>
+      <ul><li>재택·출장지에서 사내 ERP, 그룹웨어, NAS 접속</li><li>사내 개발 서버, Git 저장소 접속</li></ul></div>
+    <div class="use"><h4>② 서버·클라우드 관리</h4><span class="tech">Tailscale SSH · 태그 · 키 만료 관리</span>
+      <ul><li>공인 IP 없이 Linux 서버 SSH, Windows 원격 데스크톱</li><li>AWS·Azure 가상머신을 사설 주소로만 관리</li></ul></div>
+    <div class="use"><h4>③ 해외 지사·생산 현장 원격 유지보수</h4><span class="tech">서브넷 라우터 · 무인 실행 모드</span>
+      <ul><li>해외 공장의 MES·POP 서버 점검과 배포</li><li>PLC·HMI 웹 화면, 라벨 프린터, AP 관리 화면 접속</li></ul></div>
+    <div class="use"><h4>④ IoT·현장 장비 접근</h4><span class="tech">서브넷 라우터 · Linux 소형 기기</span>
+      <ul><li>CCTV 녹화기(NVR) 원격 확인</li><li>라즈베리파이 등 센서 게이트웨이를 원격으로 관리</li></ul></div>
+    <div class="use"><h4>⑤ 개발·테스트 환경 공유</h4><span class="tech">Tailscale Serve · Funnel</span>
+      <ul><li>개발 PC에서 띄운 웹앱을 팀원에게만 공유</li><li>외부 웹훅을 개발 PC에서 임시로 받아 시험</li></ul></div>
+    <div class="use"><h4>⑥ 사이트 간 망 연결</h4><span class="tech">양쪽 서브넷 라우터</span>
+      <ul><li>본사 LAN과 지사 LAN을 서로 연결</li><li>전용회선 없이 거점 간 데이터 동기화</li></ul></div>
+    <div class="use"><h4>⑦ 공용 Wi-Fi 보안·특정 망 경유</h4><span class="tech">출구 노드 (Exit node)</span>
+      <ul><li>출장 중 공용 Wi-Fi에서 트래픽을 회사망을 거쳐 내보냄</li><li>회사 IP에서만 허용되는 서비스에 접속</li></ul></div>
+    <div class="use"><h4>⑧ 기기 간 파일 전송</h4><span class="tech">Taildrop</span>
+      <ul><li>내 PC와 휴대폰 사이에 로그·설정 파일 전송</li><li>현장 PC에서 수집한 데이터를 원격 PC로 전달</li></ul></div>
+  </div>
+</section>
+
+<!-- 3장 -->
+<section class="ch" id="ch3">
+  <p class="ch-label">CHAPTER 3</p>
+  <h2>적용 기술</h2>
+  <p class="sub">Tailscale이 "포트를 열지 않고도 안전하게" 연결할 수 있는 이유를 기술 요소별로 설명합니다. 원리를 알면 문제가 생겼을 때 원인을 빨리 찾을 수 있습니다.</p>
+
+  <h3 id="ch3-1"><span class="n">3.1</span>WireGuard 암호화</h3>
+  <ul>
+    <li>기기마다 공개키·개인키 한 쌍을 직접 만듭니다. <b>개인키는 기기 밖으로 나가지 않습니다.</b></li>
+    <li>공개키만 조정 서버를 통해 다른 기기에 전달됩니다.</li>
+    <li>그래서 통신하는 두 기기만 데이터를 암호화·복호화할 수 있습니다. 이를 종단 간(end-to-end) 암호화라고 하며, 중간의 어떤 장비나 서버도 내용을 볼 수 없습니다.</li>
+  </ul>
+
+  <h3 id="ch3-2"><span class="n">3.2</span>제어 평면과 데이터 평면의 분리</h3>
+  <figure>
+    <svg class="fig" viewBox="0 0 880 250" role="img" aria-label="제어 평면과 데이터 평면 구조">
+      <rect x="290" y="14" width="300" height="58" rx="8" fill="#E6EEF6" stroke="#2E5B88"/>
+      <text x="440" y="38" text-anchor="middle" class="b">조정 서버 (제어 평면)</text>
+      <text x="440" y="58" text-anchor="middle" class="sm">공개키 · 접속 후보 주소 · 접근 정책만 전달</text>
+      <g stroke="#2E5B88" stroke-dasharray="5 4" stroke-width="1.5" fill="none">
+        <path d="M330 72 L170 150"/><path d="M550 72 L710 150"/>
+      </g>
+      <text x="110" y="112" class="sm">키·정책 (작은 데이터)</text>
+      <text x="655" y="112" class="sm">키·정책 (작은 데이터)</text>
+      <rect x="80" y="150" width="180" height="62" rx="6" fill="#fff" stroke="#1E2B3A"/>
+      <text x="170" y="176" text-anchor="middle" class="b">기기 A</text><text x="170" y="196" text-anchor="middle" class="sm">개인키 A (밖으로 안 나감)</text>
+      <rect x="620" y="150" width="180" height="62" rx="6" fill="#fff" stroke="#1E2B3A"/>
+      <text x="710" y="176" text-anchor="middle" class="b">기기 B</text><text x="710" y="196" text-anchor="middle" class="sm">개인키 B (밖으로 안 나감)</text>
+      <line x1="260" y1="181" x2="620" y2="181" stroke="#2F7552" stroke-width="5"/>
+      <text x="440" y="170" text-anchor="middle" class="b" style="fill:#2F7552">데이터 평면: WireGuard 암호화 터널 (직접)</text>
+      <text x="440" y="205" text-anchor="middle" class="sm">업무 트래픽은 조정 서버를 거치지 않음</text>
+      <text x="440" y="240" text-anchor="middle" class="sm">제어 평면 = 허브앤스포크(가벼움) · 데이터 평면 = 메시(직접 연결)</text>
+    </svg>
+    <figcaption><b>그림 3-1.</b> 제어 평면과 데이터 평면 (Tailscale 공식 블로그 「How Tailscale works」 내용을 다시 그림)</figcaption>
+  </figure>
+  <p>조정 서버는 기기들이 공개키와 위치 정보를 맡겨 두는 "공용 우편함" 역할을 합니다. 각 기기가 어느 기기와 연결해야 하는지 알려 주고 접근 정책을 나눠 주지만, <b>사용자 트래픽을 중계하지는 않습니다.</b></p>
+
+  <h3 id="ch3-3"><span class="n">3.3</span>NAT 통과와 DERP 중계</h3>
+  <figure>
+    <svg class="fig" viewBox="0 0 880 260" role="img" aria-label="NAT 통과와 DERP 중계">
+      <rect x="20" y="40" width="230" height="170" rx="8" fill="#F2F4F6" stroke="#D5DBE1"/>
+      <text x="135" y="62" text-anchor="middle" class="sm">사무실·집 (NAT/방화벽 뒤)</text>
+      <rect x="630" y="40" width="230" height="170" rx="8" fill="#F2F4F6" stroke="#D5DBE1"/>
+      <text x="745" y="62" text-anchor="middle" class="sm">현장·지사 (NAT/CGNAT 뒤)</text>
+      <rect x="50" y="110" width="110" height="44" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="105" y="137" text-anchor="middle" class="b">기기 A</text>
+      <rect x="180" y="104" width="60" height="56" rx="5" fill="#FBF1E1" stroke="#9A5F0E"/><text x="210" y="128" text-anchor="middle" class="sm">NAT</text><text x="210" y="144" text-anchor="middle" class="sm">라우터</text>
+      <rect x="640" y="104" width="60" height="56" rx="5" fill="#FBF1E1" stroke="#9A5F0E"/><text x="670" y="128" text-anchor="middle" class="sm">NAT</text><text x="670" y="144" text-anchor="middle" class="sm">라우터</text>
+      <rect x="720" y="110" width="110" height="44" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="775" y="137" text-anchor="middle" class="b">기기 B</text>
+      <line x1="240" y1="132" x2="640" y2="132" stroke="#2F7552" stroke-width="4"/>
+      <text x="440" y="122" text-anchor="middle" class="b" style="fill:#2F7552">① 직접 연결 (P2P)</text>
+      <text x="440" y="152" text-anchor="middle" class="sm">양쪽이 동시에 밖으로 연결 시도 (STUN/ICE)</text><text x="440" y="168" text-anchor="middle" class="sm">→ NAT가 "안에서 시작한 통신"으로 인식</text>
+      <rect x="380" y="196" width="120" height="40" rx="20" fill="#E6EEF6" stroke="#2E5B88"/>
+      <text x="440" y="221" text-anchor="middle" class="b">DERP 중계</text>
+      <g stroke="#9A5F0E" stroke-width="2" stroke-dasharray="6 4" fill="none"><path d="M210 160 Q300 216 380 216"/><path d="M500 216 Q580 216 670 160"/></g>
+      <text x="440" y="254" text-anchor="middle" class="sm">② 직접 연결이 안 되면 HTTPS 중계 경유 (중계 서버는 개인키가 없어 복호화 불가)</text>
+      <text x="440" y="26" text-anchor="middle" class="sm">인바운드 포트 개방 불필요 · UPnP에 의존하지 않음</text>
+    </svg>
+    <figcaption><b>그림 3-2.</b> NAT 통과와 DERP 중계 (Tailscale 공식 블로그 「How NAT traversal works」, 「How Tailscale works」 내용을 다시 그림)</figcaption>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>연결 방식</th><th>조건</th><th>특징</th></tr></thead>
+    <tbody>
+      <tr><td><b>직접 연결 (direct)</b></td><td>양쪽 망에서 UDP 통신이 가능할 때 (대부분의 환경)</td><td>가장 빠름. <code>tailscale status</code>에 <code>direct</code>로 표시</td></tr>
+      <tr><td><b>DERP 중계 (relay)</b></td><td>UDP가 막혔거나 NAT가 지나치게 엄격할 때</td><td>항상 연결은 되지만 느려질 수 있음. 암호화는 그대로 유지. WireGuard 자체에 없는 TCP 경로도 이 방식으로 보완</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="ch3-4"><span class="n">3.4</span>ID 기반 인증과 접근 제어</h3>
+  <ul>
+    <li><b>인증 위임:</b> Tailscale은 사용자 비밀번호나 2단계 인증을 직접 관리하지 않습니다. OAuth2·OIDC·SAML 공급자(Google, Microsoft 등)에 맡기므로, 회사가 쓰는 SSO와 보안 정책을 그대로 적용할 수 있습니다.</li>
+    <li><b>중앙 정책, 분산 집행:</b> 접근 정책(ACL)은 조정 서버에서 한 번 정의하면 모든 기기에 배포됩니다. 각 기기는 받은 패킷을 복호화할 때 이 정책으로 걸러냅니다.</li>
+    <li><b>기본 거부:</b> 정책에 "허용" 규칙이 없는 트래픽은 거부됩니다. 단, 새 tailnet은 기본 정책이 "전체 허용"이므로 운영 전에 반드시 좁혀야 합니다 (9장).</li>
+  </ul>
+
+  <h3 id="ch3-5"><span class="n">3.5</span>주소와 이름 (Tailscale IP · MagicDNS)</h3>
+  <p>각 기기는 <code>100.x.y.z</code> 형태의 Tailscale IP를 받습니다. 이 주소는 기기가 사무실, 집, LTE 등 어느 망으로 옮겨도 바뀌지 않습니다. MagicDNS를 쓰면 주소 대신 기기 이름(예: <code>file-server</code>)으로 접속할 수 있습니다.</p>
+
+  <h3 id="ch3-6"><span class="n">3.6</span>확장 기능</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>기능</th><th>하는 일</th><th>대표 활용</th></tr></thead>
+    <tbody>
+      <tr><td><b>서브넷 라우터</b></td><td>Tailscale을 깔 수 없는 장비가 있는 내부망 전체를 tailnet에 연결</td><td>프린터·PLC·NAS·CCTV, 사이트 간 연결</td></tr>
+      <tr><td><b>출구 노드 (Exit node)</b></td><td>다른 기기의 인터넷 트래픽을 지정한 기기를 거쳐 내보냄. 기본 상태에서는 tailnet 트래픽만 Tailscale로 가고, 일반 인터넷은 각자 회선을 씀</td><td>공용 Wi-Fi 보안, 특정 망의 IP가 필요한 서비스 접속</td></tr>
+      <tr><td><b>Tailscale SSH</b></td><td>tailnet 정책으로 SSH 접속 권한을 관리 (<code>tailscale up --ssh</code>)</td><td>SSH 키 배포 없이 서버 접속</td></tr>
+      <tr><td><b>Tailscale Serve</b></td><td>내 기기의 로컬 서비스를 tailnet 안의 다른 기기에만 공유</td><td>개발 중인 웹앱 내부 공유 (<code>tailscale serve 3000</code>)</td></tr>
+      <tr><td><b>Tailscale Funnel</b></td><td>로컬 서비스를 인터넷에 공개 (Tailscale 중계 경유, HTTPS)</td><td>웹훅 수신 시험, 임시 공개 데모 (<code>tailscale funnel 3000</code>)</td></tr>
+      <tr><td><b>Taildrop</b></td><td>내 기기 사이의 파일 전송</td><td>로그·설정 파일 이동</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="ch3-7"><span class="n">3.7</span>용어</h3>
+  <dl class="terms">
+    <dt>tailnet</dt><dd>하나의 Tailscale 사설망입니다. 같은 tailnet에 로그인한 기기끼리만 통신합니다.</dd>
+    <dt>노드 (node)</dt><dd>tailnet에 연결된 기기 하나 (PC, 서버, 휴대폰 등)</dd>
+    <dt>조정 서버</dt><dd>키·위치·정책을 나눠 주는 Tailscale의 제어 서버 (제어 평면)</dd>
+    <dt>DERP</dt><dd>직접 연결이 안 될 때 암호화된 패킷을 대신 전달하는 중계 서버</dd>
+    <dt>관리 콘솔</dt><dd><code>login.tailscale.com/admin</code>. 기기·사용자·경로·정책을 관리하는 웹 화면</dd>
+    <dt>태그 (tag)</dt><dd>사람이 아닌 서버·장비에 붙이는 역할 이름 (예: <code>tag:server</code>). 정책에서 대상으로 쓰입니다.</dd>
+    <dt>키 만료</dt><dd>기기 인증이 기본 180일마다 만료되어 다시 로그인해야 하는 기능. 서버는 끄는 것이 좋습니다.</dd>
+    <dt>무인 실행 모드</dt><dd>Windows에 아무도 로그인하지 않아도 Tailscale이 계속 동작하게 하는 설정 (Run unattended)</dd>
+  </dl>
+</section>
+
+<!-- 4장 -->
+<section class="ch" id="ch4">
+  <p class="ch-label">CHAPTER 4</p>
+  <h2>구성 유형</h2>
+  <p class="sub">대부분의 활용은 아래 네 가지 구성의 조합입니다. 필요한 유형을 고른 뒤 6~8장의 설치 절차를 따르십시오.</p>
+  <div class="pat">
+    <figure>
+      <svg class="fig" viewBox="0 0 420 170" role="img" aria-label="유형 A 기기 간 직접 연결">
+        <rect x="20" y="60" width="110" height="44" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="75" y="87" text-anchor="middle">원격 PC</text>
+        <rect x="290" y="60" width="110" height="44" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="345" y="87" text-anchor="middle">서버</text>
+        <line x1="130" y1="82" x2="290" y2="82" stroke="#2F7552" stroke-width="4"/>
+        <text x="210" y="72" text-anchor="middle" class="sm">100.x ↔ 100.y</text>
+        <text x="210" y="24" text-anchor="middle" class="b">A. 기기 간 직접 연결</text>
+        <text x="210" y="140" text-anchor="middle" class="sm">양쪽 모두 Tailscale 설치</text>
+        <text x="210" y="158" text-anchor="middle" class="sm">예: 서버 SSH·원격 데스크톱</text>
+      </svg>
+      <figcaption><b>그림 4-1.</b> 유형 A — 가장 단순하며, 접속 대상에 설치가 가능할 때</figcaption>
+    </figure>
+    <figure>
+      <svg class="fig" viewBox="0 0 420 170" role="img" aria-label="유형 B 서브넷 라우터">
+        <text x="210" y="24" text-anchor="middle" class="b">B. 서브넷 라우터</text>
+        <rect x="10" y="62" width="90" height="40" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="55" y="87" text-anchor="middle">원격 PC</text>
+        <line x1="100" y1="82" x2="170" y2="82" stroke="#2F7552" stroke-width="4"/>
+        <rect x="170" y="56" width="100" height="52" rx="5" fill="#E6EEF6" stroke="#2E5B88"/><text x="220" y="78" text-anchor="middle" class="sm">서브넷 라우터</text><text x="220" y="96" text-anchor="middle" class="sm">(경로 광고)</text>
+        <rect x="290" y="40" width="120" height="96" rx="6" fill="#F2F4F6" stroke="#D5DBE1"/>
+        <text x="350" y="62" text-anchor="middle" class="sm">내부망 LAN</text>
+        <text x="350" y="84" text-anchor="middle">프린터·PLC</text><text x="350" y="104" text-anchor="middle">NAS·CCTV</text>
+        <line x1="270" y1="82" x2="290" y2="82" stroke="#1E2B3A"/>
+        <text x="210" y="158" text-anchor="middle" class="sm">내부 장비는 설치 없이 192.168.x.x로 접속</text>
+      </svg>
+      <figcaption><b>그림 4-2.</b> 유형 B — 현장 장비·내부망 전체 접속</figcaption>
+    </figure>
+    <figure>
+      <svg class="fig" viewBox="0 0 420 170" role="img" aria-label="유형 C 출구 노드">
+        <text x="210" y="24" text-anchor="middle" class="b">C. 출구 노드 (Exit node)</text>
+        <rect x="10" y="62" width="100" height="40" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="60" y="80" text-anchor="middle" class="sm">출장 노트북</text><text x="60" y="95" text-anchor="middle" class="sm">(공용 Wi-Fi)</text>
+        <line x1="110" y1="82" x2="180" y2="82" stroke="#2F7552" stroke-width="4"/>
+        <rect x="180" y="58" width="100" height="48" rx="5" fill="#E6EEF6" stroke="#2E5B88"/><text x="230" y="80" text-anchor="middle" class="sm">출구 노드</text><text x="230" y="96" text-anchor="middle" class="sm">(회사망)</text>
+        <line x1="280" y1="82" x2="330" y2="82" stroke="#1E2B3A" stroke-width="2"/>
+        <ellipse cx="370" cy="82" rx="40" ry="24" fill="#F2F4F6" stroke="#5B6875"/><text x="370" y="87" text-anchor="middle" class="sm">인터넷</text>
+        <text x="210" y="140" text-anchor="middle" class="sm">인터넷 트래픽이 회사망 IP로 나감</text>
+        <text x="210" y="158" text-anchor="middle" class="sm">예: 공용 Wi-Fi 보안, IP 제한 서비스</text>
+      </svg>
+      <figcaption><b>그림 4-3.</b> 유형 C — 일반 인터넷 트래픽까지 특정 망으로 보낼 때</figcaption>
+    </figure>
+    <figure>
+      <svg class="fig" viewBox="0 0 420 170" role="img" aria-label="유형 D 사이트 간 연결">
+        <text x="210" y="24" text-anchor="middle" class="b">D. 사이트 간 연결</text>
+        <rect x="10" y="44" width="150" height="90" rx="6" fill="#F2F4F6" stroke="#D5DBE1"/><text x="85" y="64" text-anchor="middle" class="sm">본사 LAN 10.1.0.0/24</text>
+        <rect x="35" y="78" width="100" height="40" rx="5" fill="#E6EEF6" stroke="#2E5B88"/><text x="85" y="103" text-anchor="middle" class="sm">서브넷 라우터</text>
+        <rect x="260" y="44" width="150" height="90" rx="6" fill="#F2F4F6" stroke="#D5DBE1"/><text x="335" y="64" text-anchor="middle" class="sm">지사 LAN 10.2.0.0/24</text>
+        <rect x="285" y="78" width="100" height="40" rx="5" fill="#E6EEF6" stroke="#2E5B88"/><text x="335" y="103" text-anchor="middle" class="sm">서브넷 라우터</text>
+        <line x1="135" y1="98" x2="285" y2="98" stroke="#2F7552" stroke-width="4"/>
+        <text x="210" y="158" text-anchor="middle" class="sm">양쪽 대역이 겹치지 않아야 함</text>
+      </svg>
+      <figcaption><b>그림 4-4.</b> 유형 D — 두 거점의 LAN을 서로 연결</figcaption>
+    </figure>
+  </div>
+  <div class="call"><p><b>공식 그림 보기:</b> 각 구성의 공식 설명과 그림은 Tailscale 문서의 <a href="https://tailscale.com/docs/features/subnet-routers">Subnet routers</a>, <a href="https://tailscale.com/docs/features/exit-nodes">Exit nodes</a>, <a href="https://tailscale.com/docs/features/tailscale-funnel">Funnel</a> 페이지에서 볼 수 있습니다.</p></div>
+</section>
+
+<!-- 5장 -->
+<section class="ch" id="ch5">
+  <p class="ch-label">CHAPTER 5</p>
+  <h2>준비</h2>
+  <h3>5.1 계정과 요금제</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>항목</th><th>권장</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td>로그인 계정</td><td>회사 도메인 메일 (Google Workspace, Microsoft 365 등)</td><td>Gmail 같은 공개 도메인으로 만든 tailnet은 개인용으로 분류되어 무료 Personal 요금제에 자동 등록됩니다. 담당자가 바뀌어도 회사가 관리할 수 있어야 합니다.</td></tr>
+      <tr><td>요금제</td><td>개인·가정용: Personal (무료) / 업무용: 유료 요금제</td><td>Personal은 최대 6명까지 무료지만 비상업용으로만 쓸 수 있습니다. 유료 요금제는 사용자 수 기준으로 과금되며 기기 수는 과금되지 않습니다. <span class="tag t-chk">구매 전 tailscale.com/pricing에서 최신 가격 확인</span></td></tr>
+      <tr><td>관리자</td><td>담당자 1명 + 예비 1명</td><td>기기·경로 승인, 사용자 초대, 정책 편집 권한</td></tr>
+    </tbody>
+  </table></div>
+  <h3>5.2 설치 전 확인표</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>항목</th><th>값</th><th>비고</th></tr></thead>
+    <tbody>
+      <tr><td>구성 유형 (4장)</td><td contenteditable="true"></td><td>A / B / C / D</td></tr>
+      <tr><td>접속 대상 기기 OS</td><td contenteditable="true"></td><td>Windows 10 이상·Windows Server 2016 이상, 주요 Linux, macOS</td></tr>
+      <tr><td>접속 대상 서비스·포트</td><td contenteditable="true"></td><td>웹, SSH(22), 원격 데스크톱(3389), DB 등</td></tr>
+      <tr><td>서브넷 라우터로 광고할 대역</td><td contenteditable="true"></td><td>예: 192.168.1.0/24 (현장 라우터의 서브넷 마스크 기준)</td></tr>
+      <tr><td>원격 사용자 측 내부망 대역</td><td contenteditable="true"></td><td>광고 대역과 겹치면 충돌 (7장 주의)</td></tr>
+      <tr><td>설치 기기의 관리자 권한</td><td contenteditable="true"></td><td>설치·서비스 등록·레지스트리 변경에 필요</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:12.5px;color:var(--muted)">값 칸은 클릭해서 직접 적을 수 있습니다.</p>
+</section>
+
+<!-- 6장 -->
+<section class="ch" id="ch6">
+  <p class="ch-label">CHAPTER 6</p>
+  <h2>접속 대상 기기 설치 (서버·현장 PC)</h2>
+  <p class="sub">원격에서 접속할 서버나 서브넷 라우터 역할을 맡을 기기에 설치합니다. 현장 담당자가 직접 하거나, 원격 지원 도구로 함께 진행합니다.</p>
+  <h3>6.1 Windows</h3>
+  <ol class="steps">
+    <li><div><b>tailnet 만들기 (최초 1회, 관리자)</b><br><code>https://login.tailscale.com</code>에 회사 계정으로 로그인해 tailnet을 만듭니다.<span class="exp">기대 결과: 관리 콘솔 Machines 화면이 열림</span></div></li>
+    <li><div><b>설치</b><br><code>https://tailscale.com/download/windows</code>에서 설치 파일을 받아 실행 → Install<span class="exp">기대 결과: 작업 표시줄 트레이에 Tailscale 아이콘이 생김</span></div></li>
+    <li><div><b>로그인</b><br>트레이 아이콘 → Log in → 브라우저에서 같은 회사 계정으로 로그인 → Connect<span class="exp">기대 결과: 트레이 메뉴에 "Connected" 표시</span></div></li>
+    <li><div><b>기기 이름 정리</b><br>관리 콘솔 → Machines → 기기 메뉴(⋯) → Edit machine name (예: <code>site-server</code>)<span class="exp">기대 결과: 이 이름으로 접속 가능 (MagicDNS)</span></div></li>
+    <li><div><b>무인 실행 모드</b><br>트레이 아이콘 우클릭 → Preferences → Run unattended → Yes<span class="exp">기대 결과: 재부팅·로그아웃 후에도 연결 유지</span></div></li>
+    <li><div><b>키 만료 끄기 (서버만)</b><br>관리 콘솔 → Machines → 기기 메뉴(⋯) → Disable key expiry<span class="exp">기대 결과: 180일마다 다시 로그인할 필요 없음</span></div></li>
+  </ol>
+  <div class="code"><div class="h">PowerShell — 상태 확인</div><pre>tailscale ip -4      # 이 기기의 Tailscale IP (100.x.y.z)
+tailscale status     # tailnet 기기 목록과 연결 상태</pre></div>
+  <div class="call warn"><p><b>서비스 확인:</b> <code>services.msc</code>에서 "Tailscale" 서비스가 <b>자동 / 실행 중</b>인지 확인합니다. 그래야 정전 후 서버가 다시 켜질 때 연결도 자동으로 복구됩니다.</p></div>
+
+  <h3>6.2 Linux</h3>
+  <div class="code"><div class="h">터미널 — 설치와 로그인</div><pre>curl -fsSL https://tailscale.com/install.sh | sh   # 배포판을 자동 인식해 설치
+sudo tailscale up                                  # 출력된 URL을 브라우저에서 열어 로그인
+sudo tailscale up --ssh                            # (선택) Tailscale SSH 함께 사용</pre></div>
+  <p>Linux는 사용자 로그인과 관계없이 서비스(<code>tailscaled</code>)로 동작하므로 무인 실행 설정이 따로 필요 없습니다. 키 만료는 Windows와 같은 방법으로 관리 콘솔에서 끕니다.</p>
+</section>
+
+<!-- 7장 -->
+<section class="ch" id="ch7">
+  <p class="ch-label">CHAPTER 7</p>
+  <h2>서브넷 라우터 설정 (유형 B·D)</h2>
+  <p class="sub">Tailscale을 설치할 수 없는 장비가 있는 내부망 전체에 접속하려면, 그 망 안의 기기 한 대를 서브넷 라우터로 지정합니다.</p>
+  <h3>7.1 IP 전달 켜기</h3>
+  <p>공식 문서는 경로를 광고하기 전에 IP 전달을 켜라고 안내합니다.</p>
+  <div class="code"><div class="h">Windows — 관리자 PowerShell (적용 후 재부팅)</div><pre>Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters" -Name IPEnableRouter -Value 1
+Restart-Computer</pre></div>
+  <div class="code"><div class="h">Linux — 터미널</div><pre>echo 'net.ipv4.ip_forward = 1' | sudo tee -a /etc/sysctl.d/99-tailscale.conf
+echo 'net.ipv6.conf.all.forwarding = 1' | sudo tee -a /etc/sysctl.d/99-tailscale.conf
+sudo sysctl -p /etc/sysctl.d/99-tailscale.conf</pre></div>
+  <h3>7.2 경로 광고와 승인</h3>
+  <ol class="steps">
+    <li><div><b>경로 광고</b><br>현장 라우터의 대역을 확인해 광고합니다(아래 명령). 대역은 현장 PC에서 <code>ipconfig</code>로 본 IPv4 주소와 서브넷 마스크로 정합니다. 예: 255.255.255.0 → <code>/24</code>, 255.255.252.0 → <code>/22</code>.</div></li>
+    <li><div><b>관리 콘솔에서 승인</b><br>Machines → 해당 기기(Subnets 배지) → Subnets → 대역 체크 → Save<span class="exp">광고만 해서는 동작하지 않고 관리자가 승인해야 경로가 켜집니다</span></div></li>
+    <li><div><b>접근 규칙</b><br>정책을 좁혔다면 해당 대역에 대한 허용 규칙을 추가합니다 (9장).</div></li>
+    <li><div><b>확인</b><br>원격 PC에서 내부 장비 주소로 <code>ping</code>을 보냅니다.<span class="exp">Windows·macOS·iOS·Android는 승인된 경로를 자동으로 받습니다. Linux 클라이언트는 <code>sudo tailscale set --accept-routes</code> 필요</span></div></li>
+  </ol>
+  <div class="code"><div class="h">경로 광고 (Windows는 관리자 PowerShell, Linux는 sudo)</div><pre>tailscale set --advertise-routes=192.168.1.0/24          # 대역 하나
+tailscale set --advertise-routes=192.168.1.0/24,10.0.0.0/24   # 여러 대역</pre></div>
+  <div class="call warn"><p><b>대역 겹침 주의:</b> 원격 사용자 쪽 내부망이 광고 대역과 같은 범위(예: 둘 다 192.168.1.x)를 쓰면 접속이 충돌합니다. 이런 경우에는 접속 대상의 Tailscale IP(<code>100.x</code>)나 이름으로 접속하거나, 한쪽 대역을 바꾸십시오.</p></div>
+  <div class="call"><p><b>참고:</b> Windows 서브넷 라우터는 주소 변환(SNAT)을 끌 수 없습니다. 그래서 내부 장비의 로그에는 접속자가 서브넷 라우터 주소로 기록됩니다. 출구 노드(유형 C)는 <code>tailscale set --advertise-exit-node</code>로 광고한 뒤, 같은 방식으로 관리 콘솔에서 승인합니다.</p></div>
+</section>
+
+<!-- 8장 -->
+<section class="ch" id="ch8">
+  <p class="ch-label">CHAPTER 8</p>
+  <h2>사용자 기기 설치·접속</h2>
+  <h3>8.1 사용자 초대 (관리자)</h3>
+  <p>관리 콘솔 → Users → Invite users → 사용자 회사 메일 입력. 회사 도메인 계정이면 같은 도메인 사용자는 로그인만 해도 합류할 수 있습니다(설정에 따라 승인 필요).</p>
+  <h3>8.2 설치</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>기기</th><th>설치</th><th>로그인 후 확인</th></tr></thead>
+    <tbody>
+      <tr><td>Windows / macOS</td><td><code>tailscale.com/download</code></td><td>트레이(메뉴 막대) 아이콘 → Connected</td></tr>
+      <tr><td>iPhone / Android</td><td>앱스토어·플레이스토어 "Tailscale"</td><td>앱에서 연결을 켜면 기기 목록이 보임</td></tr>
+      <tr><td>Linux</td><td><code>curl -fsSL https://tailscale.com/install.sh | sh</code></td><td><code>tailscale status</code></td></tr>
+    </tbody>
+  </table></div>
+  <h3>8.3 접속 방법</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>대상</th><th>접속 주소 (예시)</th></tr></thead>
+    <tbody>
+      <tr><td>Tailscale이 설치된 서버의 웹 서비스</td><td><code>http://site-server:포트</code> 또는 <code>http://100.x.y.z:포트</code></td></tr>
+      <tr><td>Windows 원격 데스크톱</td><td>mstsc → 컴퓨터: <code>site-server</code></td></tr>
+      <tr><td>Linux SSH</td><td><code>ssh 사용자@site-server</code></td></tr>
+      <tr><td>서브넷 라우터 뒤의 장비</td><td><code>http://192.168.1.x</code> (현장 내부 주소 그대로)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="call warn"><p><b>접속 대상의 OS 방화벽:</b> Tailscale로 들어오는 접속도 Windows 방화벽 등 OS 방화벽 규칙을 거칩니다. 웹이나 원격 데스크톱이 열리지 않으면 해당 포트의 인바운드 허용 규칙을 추가하십시오. 이것은 인터넷에 포트를 여는 것이 아니며, tailnet을 통한 접속에만 해당합니다.</p></div>
+</section>
+
+<!-- 9장 -->
+<section class="ch" id="ch9">
+  <p class="ch-label">CHAPTER 9</p>
+  <h2>접근 제어·보안</h2>
+  <p class="sub">새 tailnet은 모든 사용자가 모든 기기에 접속할 수 있는 상태로 시작합니다. 운영 전에 "누가, 무엇에, 어떤 포트로" 접속할지 정책으로 좁히십시오.</p>
+  <h3>9.1 정책 예시</h3>
+  <p>관리 콘솔 → Access controls에서 편집합니다. 서버에는 관리 콘솔에서 태그를 붙입니다. 태그를 붙인 기기는 키 만료가 기본으로 꺼집니다.</p>
+  <div class="code"><div class="h">Tailscale 정책 파일 (HuJSON) — 예시</div><pre>{
+  "groups": {
+    "group:ops": ["admin1@company.com", "admin2@company.com"],   // 운영·유지보수
+    "group:dev": ["dev1@company.com"]                            // 개발
+  },
+  "tagOwners": {
+    "tag:server": ["autogroup:admin"]
+  },
+  "acls": [
+    // 운영 그룹: 서버 전체와 현장 대역 접근
+    { "action": "accept", "src": ["group:ops"], "dst": ["tag:server:*", "192.168.1.0/24:*"] },
+    // 개발 그룹: 서버의 웹(443)과 SSH(22)만
+    { "action": "accept", "src": ["group:dev"], "dst": ["tag:server:443,22"] }
+  ]
+}</pre></div>
+  <h3>9.2 보안 수칙</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>수칙</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td>회사 SSO 계정에 2단계 인증 적용</td><td>Tailscale 로그인은 SSO 인증을 그대로 사용함</td></tr>
+      <tr><td>퇴사·과제 종료자는 즉시 Users에서 제거</td><td>계정을 제거하면 그 사용자의 기기 접속이 끊김</td></tr>
+      <tr><td>공용 PC에는 설치하지 않음</td><td>로그인된 PC가 그대로 사설망에 들어오는 통로가 됨</td></tr>
+      <tr><td>포트 단위로 최소 권한 부여</td><td>DB·관리 포트는 필요한 그룹에만 허용</td></tr>
+      <tr><td>Funnel은 필요할 때만 켜고 끝나면 끔</td><td>Funnel은 인터넷 공개 기능이므로 내부용 서비스에 켜 두지 않음</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 10장 -->
+<section class="ch" id="ch10">
+  <p class="ch-label">CHAPTER 10</p>
+  <h2>운영·문제 해결</h2>
+  <h3>10.1 점검 명령</h3>
+  <div class="code"><div class="h">PowerShell / 터미널</div><pre>tailscale status            # 기기 목록, 온라인 여부, direct / relay 표시
+tailscale ping site-server  # 경로와 지연 시간 ("via DERP" = 중계 경유)
+tailscale netcheck          # 현재 망의 NAT 유형, UDP 가능 여부, 가까운 중계 서버</pre></div>
+  <h3>10.2 증상별 조치</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>증상</th><th>점검</th><th>조치</th></tr></thead>
+    <tbody>
+      <tr><td>관리 콘솔에서 기기가 오프라인</td><td>전원, 인터넷, Tailscale 서비스</td><td>서비스 시작(자동). Windows는 무인 실행 모드 확인 (6장)</td></tr>
+      <tr><td>"Needs re-authentication" 표시</td><td>키 만료</td><td>현장에서 다시 로그인하고 Disable key expiry 적용</td></tr>
+      <tr><td>서버는 되는데 내부 장비(192.168.x.x)가 안 됨</td><td>경로 승인, IP 전달, 정책, 대역 겹침</td><td>7장 절차 재확인</td></tr>
+      <tr><td>접속은 되는데 느림</td><td><code>tailscale ping</code>이 "via DERP"</td><td>중계 경유 중. 양쪽 망의 UDP 차단 여부 확인 (<code>tailscale netcheck</code>)</td></tr>
+      <tr><td>ping은 되는데 웹·원격 데스크톱이 안 열림</td><td>서비스 동작, OS 방화벽, 정책의 포트</td><td>8장 방화벽 규칙, 9장 정책 확인</td></tr>
+    </tbody>
+  </table></div>
+  <h3>10.3 정기 점검 (월 1회)</h3>
+  <ul class="check">
+    <li><input type="checkbox" id="m1"><label for="m1">사용자 목록 점검<span class="d">불필요한 계정 제거</span></label><input type="text" aria-label="사용자 점검" placeholder="점검일·결과"></li>
+    <li><input type="checkbox" id="m2"><label for="m2">기기 목록 점검<span class="d">오랫동안 접속하지 않은 기기 제거</span></label><input type="text" aria-label="기기 점검" placeholder="점검일·결과"></li>
+    <li><input type="checkbox" id="m3"><label for="m3">정책(ACL) 검토<span class="d">조직·과제 변경 반영</span></label><input type="text" aria-label="정책 검토" placeholder="점검일·결과"></li>
+    <li><input type="checkbox" id="m4"><label for="m4">클라이언트 업데이트<span class="d"><code>tailscale update</code> 또는 앱 업데이트</span></label><input type="text" aria-label="업데이트" placeholder="버전"></li>
+  </ul>
+</section>
+
+<!-- 11장 -->
+<section class="ch" id="ch11">
+  <p class="ch-label">CHAPTER 11</p>
+  <h2>자주 묻는 질문</h2>
+  <div class="tbl"><table>
+    <thead><tr><th style="width:34%">질문</th><th>답변</th></tr></thead>
+    <tbody>
+      <tr><td>업무 데이터가 Tailscale 회사 서버를 거치나요?</td><td>조정 서버에는 키·위치·정책만 오갑니다. 데이터는 기기끼리 직접 통신합니다. 중계(DERP)를 거치더라도 종단 간 암호화되어 있어 중계 서버가 내용을 볼 수 없습니다.</td></tr>
+      <tr><td>라우터나 방화벽 설정을 바꿔야 하나요?</td><td>아니요. 밖으로 나가는 연결만 쓰므로 포트포워딩, 공인 IP, 라우터 관리 권한이 필요 없습니다.</td></tr>
+      <tr><td>기존 VPN과 함께 써도 되나요?</td><td>가능합니다. 다만 두 VPN이 같은 내부 대역을 광고하면 경로가 충돌할 수 있으니 대역을 확인하십시오.</td></tr>
+      <tr><td>서브넷 라우터 기기가 꺼지면?</td><td>그 뒤의 내부 장비 접속이 끊깁니다. 중요한 현장에는 두 번째 기기를 같은 대역의 서브넷 라우터로 추가해 이중화할 수 있습니다.</td></tr>
+      <tr><td>외부 고객에게 웹을 공개할 수 있나요?</td><td>Funnel로 소규모·임시 공개는 가능합니다. 상시 대외 서비스는 일반 웹 호스팅이나 포트포워딩·방화벽 등 정식 구성을 권장합니다.</td></tr>
+      <tr><td>현장 내부 사용자도 설치해야 하나요?</td><td>아니요. 같은 내부망 안에서는 지금처럼 내부 주소로 접속합니다. 설치는 원격에서 접속하는 기기에만 필요합니다.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 12장 -->
+<section class="ch" id="ch12c">
+  <p class="ch-label">CHAPTER 12</p>
+  <h2>참고: Cloudflare Tunnel과 비교</h2>
+  <p class="sub">둘 다 "포트를 열지 않고 외부에서 접속"하게 해 주지만, 목적과 구조가 다릅니다. 상세 내용은 별도 문서 「cloudeflare_사용메뉴얼」을 참고하십시오.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>구분</th><th>Tailscale</th><th>Cloudflare Tunnel + Access</th></tr></thead>
+    <tbody>
+      <tr><td><b>기본 목적</b></td><td>내 기기들을 하나의 <b>사설망</b>으로 연결</td><td>서비스를 <b>도메인 주소로 공개</b>하고, 필요하면 로그인 관문 설치</td></tr>
+      <tr><td><b>접속하는 사람의 준비</b></td><td>기기마다 Tailscale 앱 설치·로그인 (Funnel 공개 주소는 예외)</td><td>브라우저만 있으면 됨 (사설망 연결은 클라이언트 필요)</td></tr>
+      <tr><td><b>포트포워딩·공인 IP</b></td><td>불필요</td><td>불필요</td></tr>
+      <tr><td><b>주소</b></td><td>사설 IP·기기 이름, 공개 시 <code>이름.ts.net</code></td><td>내 도메인 (<code>app.example.com</code>)</td></tr>
+      <tr><td><b>데이터 경로·암호화</b></td><td>기기끼리 직접 연결, 종단 간 암호화 (중계 서버도 복호화 불가)</td><td>Cloudflare를 거치며, 앞단에서 HTTPS가 풀렸다가 다시 암호화됨</td></tr>
+      <tr><td><b>적합한 프로토콜</b></td><td>모든 TCP/UDP (SSH, RDP, DB, SMB 등)</td><td>웹(HTTP/HTTPS) 중심. RDP·SSH는 브라우저 방식 제공</td></tr>
+      <tr><td><b>도메인 필요</b></td><td>불필요</td><td>필요 (임시 주소 제외)</td></tr>
+      <tr><td><b>무료 범위</b></td><td>Personal 6명까지 무료 (비상업용만)</td><td>Tunnel 무료, Access 50명 미만 무료 (업무용 가능)</td></tr>
+      <tr><td><b>주요 제한</b></td><td>Funnel은 베타, 대역폭 제한, 포트 443·8443·10000만</td><td>업로드 100MB, 응답 시간 제한 (무료 기준)</td></tr>
+      <tr><td><b>보안 부가 기능</b></td><td>기기·사용자 단위 접근 정책, Tailscale SSH</td><td>DDoS 방어, WAF, 캐시, HTTPS 자동</td></tr>
+    </tbody>
+  </table></div>
+  <h3>12.1 선택 기준</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>이런 경우</th><th>권장</th></tr></thead>
+    <tbody>
+      <tr><td>나 혼자 또는 소수가 <b>여러 기기·프로토콜</b>로 관리 접속 (SSH, RDP, DB, 파일 공유)</td><td><b>Tailscale</b></td></tr>
+      <tr><td>데이터가 <b>제3자 서버에서 복호화되면 안 됨</b></td><td><b>Tailscale</b></td></tr>
+      <tr><td>여러 사람이 <b>브라우저로</b> 웹 서비스를 써야 함 (웹 UI, 블로그, 대시보드)</td><td><b>Cloudflare</b></td></tr>
+      <tr><td><b>내 도메인 주소</b>로 서비스하고 싶음</td><td><b>Cloudflare</b></td></tr>
+      <tr><td>공개 서비스와 관리 접속이 <b>둘 다</b> 필요</td><td><b>함께 사용:</b> 웹 공개는 Cloudflare, 관리용 SSH·RDP는 Tailscale</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 부록 A -->
+<section class="ch" id="appA">
+  <p class="ch-label">APPENDIX A</p>
+  <h2>적용 예시 — 해외 생산 현장 MES 원격 유지보수</h2>
+  <p class="sub">2장 ③ 활용 분야의 대표 사례입니다. 현지 ISP가 제공한 라우터를 관리할 권한이 없어서 포트포워딩을 쓸 수 없는 공장을 예로 들었습니다.</p>
+  <div class="diagram">[국내 유지보수 인력]                       인터넷                        [해외 공장]
+ 개발자 PC (Tailscale) ─────── 암호화 터널 ───────┐
+ 휴대폰   (Tailscale)                             │
+                                                  ▼
+               ISP 모뎀 ── ISP 라우터 (설정 변경 없음) ── 스위치
+                                                            ├─ MES 서버 ★ Tailscale + 서브넷 라우터
+                                                            └─ AP ── PAD · 라벨 프린터 · 바코드 리더기</div>
+  <div class="tbl"><table>
+    <thead><tr><th>단계</th><th>내용</th><th>참조</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>회사 계정으로 tailnet을 만들고 운영 그룹 정책을 작성</td><td>5장, 9장</td></tr>
+      <tr><td>2</td><td>MES 서버에 Tailscale 설치, 무인 실행 모드, 키 만료 끄기</td><td>6장</td></tr>
+      <tr><td>3</td><td>MES 서버를 서브넷 라우터로 지정 (현장 대역 광고·승인)</td><td>7장</td></tr>
+      <tr><td>4</td><td>국내 인력 PC에 설치 → MES 웹·원격 데스크톱·현장 장비 접속 확인</td><td>8장</td></tr>
+    </tbody>
+  </table></div>
+  <div class="call ok"><p><b>효과:</b> 현지 라우터 설정, 공인 IP, 포트포워딩 없이 약 30분 만에 원격 유지보수 환경을 갖출 수 있습니다. 인터넷에 열린 포트가 없으므로 MES를 직접 공개하는 방식보다 노출 위험도 작습니다.</p></div>
+</section>
+
+<!-- 참고 -->
+<section class="ch" id="ch12">
+  <p class="ch-label">REFERENCES</p>
+  <h2>참고 자료·변경이력</h2>
+  <h3>공식 문서 (그림·상세 설명)</h3>
+  <ul class="refs">
+    <li><a href="https://tailscale.com/blog/how-tailscale-works">How Tailscale works — 제어 평면·데이터 평면, 메시 구조 (그림 1-1, 3-1의 근거)</a></li>
+    <li><a href="https://tailscale.com/blog/how-nat-traversal-works">How NAT traversal works — NAT 통과 원리 상세 (그림 3-2의 근거)</a></li>
+    <li><a href="https://tailscale.com/docs/features/subnet-routers">Subnet routers — 서브넷 라우터 설정</a></li>
+    <li><a href="https://tailscale.com/docs/features/exit-nodes">Exit nodes — 출구 노드</a></li>
+    <li><a href="https://tailscale.com/docs/features/tailscale-serve">Tailscale Serve</a> · <a href="https://tailscale.com/docs/features/tailscale-funnel">Tailscale Funnel</a></li>
+    <li><a href="https://tailscale.com/docs/how-to/run-unattended">Run unattended — Windows 무인 실행</a></li>
+    <li><a href="https://tailscale.com/docs/install/linux">Install Tailscale on Linux</a></li>
+    <li><a href="https://tailscale.com/docs/reference/tailscale-cli">Tailscale CLI 레퍼런스</a></li>
+    <li><a href="https://tailscale.com/pricing">Pricing</a> · <a href="https://tailscale.com/kb/1251/pricing-faq">Pricing FAQ (개인용·업무용 구분)</a></li>
+  </ul>
+  <p style="font-size:13px;color:var(--muted)">본문 그림은 공식 문서의 설명을 바탕으로 작성자가 다시 그린 개념도입니다. 공식 원본 그림은 위 링크에서 볼 수 있습니다.</p>
+  <h3>변경이력</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>버전</th><th>일자</th><th>변경 내용</th><th>작성</th></tr></thead>
+    <tbody>
+      <tr><td>v1.0</td><td>2026.12.06</td><td>최초 작성 (특정 현장 원격 접속용)</td><td>강현광</td></tr>
+      <tr><td>v2.0</td><td>2026.12.06</td><td>범용 매뉴얼로 재구성: 목적·활용 분야·적용 기술 장 신설, 구성 유형·개념도 6종 추가, Linux 절차 추가, 현장 사례는 부록 A로 이동</td><td>강현광</td></tr>
+      <tr><td>v2.1</td><td>2026.12.06</td><td>12장 추가: Cloudflare Tunnel과 비교. 파일명을 Tailscale_사용가이드로 변경</td><td>강현광</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>작성자 강현광 (㈜엔이에스) · 본 매뉴얼은 2026년 12월 기준 Tailscale 공식 문서를 근거로 작성했습니다. 메뉴 이름과 요금은 바뀔 수 있으니 공식 사이트에서 최신 내용을 확인하십시오.</footer>
+</main>
+</div>
+</body>
+</html>

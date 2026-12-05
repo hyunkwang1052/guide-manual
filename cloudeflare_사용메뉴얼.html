@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloudflare 사용 매뉴얼 — 홈 서버·로컬 LLM 안전하게 공개하기</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>:root{
+  --ink:#1E2B3A; --muted:#5B6875; --paper:#FFFFFF; --wash:#F2F4F6; --line:#D5DBE1;
+  --blue:#2E5B88; --blue-soft:#E6EEF6; --amber:#9A5F0E; --amber-soft:#FBF1E1;
+  --green:#2F7552; --green-soft:#E5F2EB; --red:#A33A2E; --red-soft:#F8E7E4;
+  --font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;max-width:1220px;margin:0 auto;padding:48px 32px 96px}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:13.5px;max-height:calc(100vh - 48px);overflow:auto}
+nav.toc p{margin:0 0 10px;font-weight:600;color:var(--muted)}
+nav.toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+nav.toc ol ol{border-left:none;margin-left:12px;font-size:12.5px}
+nav.toc a{display:block;padding:4px 0 4px 14px;margin-left:-2px;border-left:2px solid transparent;color:var(--muted);text-decoration:none}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--blue);border-left-color:var(--blue);outline:none}
+main{max-width:920px;min-width:0}
+header.doc{border-bottom:3px solid var(--ink);padding-bottom:28px;margin-bottom:40px}
+header.doc .org{font-size:14px;color:var(--blue);font-weight:600;margin:0 0 12px}
+header.doc h1{font-size:32px;line-height:1.3;margin:0 0 14px;font-weight:700;letter-spacing:-.02em}
+header.doc .lead{font-size:16px;color:var(--muted);margin:0 0 24px;max-width:66ch}
+dl.meta{display:grid;grid-template-columns:repeat(4,auto);gap:4px 28px;margin:0;font-size:13.5px;justify-content:start}
+dl.meta dt{color:var(--muted)} dl.meta dd{margin:0;font-weight:600}
+.draft{display:inline-block;background:var(--amber-soft);color:var(--amber);font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:3px;margin-left:8px;vertical-align:middle}
+section.ch{margin:0 0 64px;scroll-margin-top:24px}
+.ch-label{font-size:12.5px;font-weight:700;letter-spacing:.08em;color:var(--blue);margin:0 0 2px}
+h2{font-size:24px;margin:0 0 6px;letter-spacing:-.01em;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sub{color:var(--muted);margin:10px 0 20px;max-width:72ch}
+h3{font-size:17px;margin:32px 0 10px;scroll-margin-top:24px}
+h3 .n{color:var(--blue);margin-right:8px}
+h4{font-size:15px;margin:22px 0 8px}
+p{max-width:74ch}
+code{font-family:var(--mono);font-size:.9em;background:var(--wash);padding:1px 5px;border-radius:3px}
+/* ORED */
+.ored{display:grid;grid-template-columns:132px 1fr;border-top:1px solid var(--ink)}
+.ored > div{padding:16px 0;border-bottom:1px solid var(--line)}
+.ored .k{font-weight:700;padding-right:16px}
+.ored .k small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.ored .v p{margin:0 0 6px} .ored .v ul,.ored .v ol{margin:4px 0 0;padding-left:20px}
+.verdict{display:inline-block;font-weight:700;padding:2px 10px;border-radius:3px;margin-right:6px}
+.v-no{background:var(--red-soft);color:var(--red)} .v-cond{background:var(--amber-soft);color:var(--amber)} .v-ok{background:var(--green-soft);color:var(--green)}
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:4px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+thead th{background:var(--wash);font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:3px;white-space:nowrap}
+.t-in{background:var(--green-soft);color:var(--green)} .t-chk{background:var(--amber-soft);color:var(--amber)} .t-add{background:var(--red-soft);color:var(--red)} .t-info{background:var(--blue-soft);color:var(--blue)}
+/* figures */
+figure{margin:16px 0;border:1px solid var(--line);border-radius:4px;padding:12px;background:var(--wash)}
+figure img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:2px;background:#fff}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+figcaption b{color:var(--ink)}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.shots figure{margin:0;padding:8px}
+.shots figcaption{font-size:12.5px}
+/* steps */
+ol.steps{list-style:none;counter-reset:st;margin:12px 0;padding:0;border-top:2px solid var(--ink)}
+ol.steps > li{counter-increment:st;display:grid;grid-template-columns:40px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+ol.steps > li::before{content:counter(st);font-weight:700;font-size:18px;color:var(--blue);line-height:1.5}
+ol.steps .exp{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+/* code */
+.code{margin:12px 0;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.code .h{padding:6px 12px;background:var(--wash);font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line)}
+.code pre{margin:0;padding:12px;overflow-x:auto;font-size:13px;line-height:1.6;font-family:var(--mono);background:#FBFCFD}
+/* callouts */
+.call{margin:12px 0;padding:10px 14px;border-left:3px solid var(--blue);background:var(--blue-soft);font-size:14px;max-width:none}
+.call.warn{border-left-color:var(--amber);background:var(--amber-soft)}
+.call.stop{border-left-color:var(--red);background:var(--red-soft)}
+.call.ok{border-left-color:var(--green);background:var(--green-soft)}
+.call p{margin:4px 0;max-width:none}
+/* terms */
+dl.terms{display:grid;grid-template-columns:150px 1fr;margin:12px 0;border-top:2px solid var(--ink)}
+dl.terms dt,dl.terms dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+dl.terms dt{font-weight:600;padding-right:12px}
+/* diagram */
+.diagram{font-family:var(--mono);font-size:13px;line-height:1.5;background:#FBFCFD;border:1px solid var(--line);border-radius:4px;padding:14px;overflow-x:auto;white-space:pre}
+/* checklist */
+ul.check{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+ul.check li{display:grid;grid-template-columns:28px 1fr 220px;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+ul.check input[type=checkbox]{width:18px;height:18px;margin-top:3px;accent-color:var(--blue)}
+ul.check .d{font-size:13px;color:var(--muted);display:block}
+ul.check input[type=text]{width:100%;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:3px}
+/* flow */
+ol.flow{list-style:none;counter-reset:f;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink)}
+ol.flow li{counter-increment:f;padding:14px 14px 14px 0;font-size:14px;border-bottom:1px solid var(--line)}
+ol.flow li + li{padding-left:14px;border-left:1px solid var(--line)}
+ol.flow li::before{content:counter(f);display:block;font-size:22px;font-weight:700;color:var(--blue);line-height:1.2;margin-bottom:4px}
+ol.flow b{display:block;margin-bottom:2px}
+.refs{font-size:13.5px} .refs li{margin:4px 0} .refs a{color:var(--blue)}
+footer{border-top:1px solid var(--line);padding-top:18px;font-size:13px;color:var(--muted)}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;padding:28px 18px 64px;gap:0}
+  nav.toc{display:none}
+  header.doc h1{font-size:26px}
+  dl.meta{grid-template-columns:auto auto}
+  .ored,dl.terms{grid-template-columns:1fr}
+  ol.flow{grid-template-columns:1fr 1fr}
+  ul.check li{grid-template-columns:28px 1fr} ul.check li input[type=text]{grid-column:2}
+}
+@media print{
+  nav.toc{display:none!important}
+  .wrap{display:block;padding:0}
+  section.ch{break-before:page}
+  figure,table,.code{break-inside:avoid}
+  body{font-size:12.5px}
+}
+
+svg.fig{display:block;width:100%;height:auto;background:#fff;border-radius:2px;font-family:var(--font)}
+svg.fig text{font-size:13px;fill:#1E2B3A}
+svg.fig .sm{font-size:11.5px;fill:#5B6875}
+svg.fig .b{font-weight:700}
+.pat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.pat figure{margin:0}
+.uses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--ink)}
+.use{padding:16px 18px 16px 0;border-bottom:1px solid var(--line)}
+.use:nth-child(odd){border-right:1px solid var(--line)}
+.use:nth-child(even){padding-left:18px}
+.use h4{margin:0 0 4px;font-size:15px}
+.use .tech{font-size:12.5px;color:var(--blue);font-weight:600}
+.use ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+@media (max-width:900px){.pat,.uses{grid-template-columns:1fr}.use:nth-child(odd){border-right:none}.use:nth-child(even){padding-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="목차">
+  <p>목차</p>
+  <ol>
+    <li><a href="#summary">요약 (ORED)</a></li>
+    <li><a href="#ch1">1장. Cloudflare 개요와 목적</a>
+      <ol><li><a href="#ch1-1">1.1 Cloudflare란</a></li><li><a href="#ch1-2">1.2 홈 서버 공개의 어려움</a></li><li><a href="#ch1-3">1.3 도입 판단 기준</a></li></ol></li>
+    <li><a href="#ch2">2장. 활용 분야와 예시</a></li>
+    <li><a href="#ch3">3장. 적용 기술</a>
+      <ol><li><a href="#ch3-1">3.1 리버스 프록시 네트워크</a></li><li><a href="#ch3-2">3.2 Cloudflare Tunnel</a></li><li><a href="#ch3-3">3.3 Access (인증 관문)</a></li><li><a href="#ch3-4">3.4 도메인과 DNS</a></li><li><a href="#ch3-5">3.5 사설망 연결 (클라이언트)</a></li><li><a href="#ch3-6">3.6 용어</a></li></ol></li>
+    <li><a href="#ch4">4장. 구성 유형</a></li>
+    <li><a href="#ch5">5장. 준비</a></li>
+    <li><a href="#ch6">6장. 도메인 연결</a></li>
+    <li><a href="#ch7">7장. Tunnel 만들기</a></li>
+    <li><a href="#ch8">8장. Access로 보호하기</a></li>
+    <li><a href="#ch9">9장. 활용 실습</a>
+      <ol><li><a href="#ch9-1">9.1 로컬 LLM 웹 UI</a></li><li><a href="#ch9-2">9.2 개인 웹사이트</a></li><li><a href="#ch9-3">9.3 원격 데스크톱·SSH</a></li><li><a href="#ch9-4">9.4 임시 공유 (Quick Tunnel)</a></li></ol></li>
+    <li><a href="#ch10">10장. 보안·운영 수칙</a></li>
+    <li><a href="#ch11">11장. 제한 사항·문제 해결</a></li>
+    <li><a href="#ch12">12장. 자주 묻는 질문</a></li>
+    <li><a href="#ch13">13장. 참고: Tailscale과 비교</a></li>
+    <li><a href="#refs">참고 자료·변경이력</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="doc">
+  <p class="org">네트워크 원격 접속 기술 매뉴얼</p>
+  <h1>Cloudflare 사용 매뉴얼<span class="draft">v1.0</span></h1>
+  <p class="lead">집 PC에 만든 웹 서버, 개인 클라우드, 로컬 LLM 같은 서비스를 공유기 포트를 열지 않고 내 도메인으로 안전하게 외부에서 쓰는 방법입니다. Cloudflare의 목적과 활용 분야, 바탕이 되는 기술(리버스 프록시, Tunnel, Access)을 설명하고, 도메인 연결부터 운영까지 처음 쓰는 사람이 따라 할 수 있는 절차를 담았습니다.</p>
+  <dl class="meta">
+    <dt>작성자</dt><dd>강현광 (㈜엔이에스)</dd>
+    <dt>대상 독자</dt><dd>홈 서버·개인 서버 운영자, 개발자</dd>
+    <dt>작성일</dt><dd>2026. 12. 6.</dd>
+    <dt>기준</dt><dd>Cloudflare 공식 문서 (2026.12)</dd>
+  </dl>
+</header>
+
+<!-- 요약 -->
+<section class="ch" id="summary">
+  <h2>요약</h2>
+  <p class="sub">목적, 결론, 근거, 도입 시 결정 사항 순서로 정리했습니다.</p>
+  <div class="ored">
+    <div class="k">목적<small>Objective</small></div>
+    <div class="v"><p>집이나 사무실 PC에서 돌리는 서비스를 <b>내 도메인 주소(https://)로 어디서든 안전하게</b> 쓸 수 있게 합니다.</p>
+      <ul>
+        <li>개인 웹사이트·블로그 공개</li>
+        <li>로컬 LLM 웹 UI를 외출 중 휴대폰으로 사용</li>
+        <li>개인 클라우드·홈 자동화 원격 접속</li>
+        <li>집 PC 원격 데스크톱·SSH 관리</li>
+      </ul></div>
+    <div class="k">결론<small>Result</small></div>
+    <div class="v"><p><b>Cloudflare Tunnel</b>을 쓰면 PC가 Cloudflare 쪽으로 나가는 연결만 맺습니다. 그래서 공유기 포트포워딩, 공인 IP, DDNS 없이 서비스를 내 도메인에 연결할 수 있습니다. 여기에 <b>Access</b>로 로그인 관문을 두면, 허용한 사람만 서비스 화면까지 들어올 수 있습니다.</p>
+      <p>개인·소규모 용도는 도메인 비용(연 1만 원대)만으로 시작할 수 있습니다. Tunnel은 모든 요금제에서 쓸 수 있고, Access는 50명 미만이면 무료입니다.</p></div>
+    <div class="k">근거<small>Evidence</small></div>
+    <div class="v"><ul>
+      <li>Tunnel은 밖으로만 나가는 암호화 연결을 쓰므로, 들어오는 포트와 공인 IP가 필요 없음 (3.2절)</li>
+      <li>실제 서버 IP 대신 Cloudflare 주소가 노출되고, Cloudflare의 DDoS 방어·WAF가 앞단에 적용됨 (3.1절)</li>
+      <li>Access는 일회용 PIN(메일)이나 Google 같은 외부 로그인으로 사용자를 확인한 뒤에만 통과시킴 (3.3절)</li>
+      <li>브라우저 기반 원격 데스크톱·SSH도 같은 구조로 제공 (9.3절)</li>
+    </ul></div>
+    <div class="k">결정<small>Decision</small></div>
+    <div class="v"><ol>
+      <li><b>도메인:</b> Cloudflare에서 새로 살지, 가지고 있는 도메인의 DNS를 Cloudflare로 옮길지 (5·6장)</li>
+      <li><b>공개 범위:</b> 누구나 보는 공개 서비스인지, 나와 지정한 사람만 쓰는 개인 서비스인지 (4장). 로컬 LLM·개인 클라우드는 반드시 Access를 적용</li>
+      <li><b>서버 PC 운영:</b> 24시간 켜 둘지, 절전 설정은 어떻게 할지</li>
+    </ol></div>
+  </div>
+</section>
+
+<!-- 1장 -->
+<section class="ch" id="ch1">
+  <p class="ch-label">CHAPTER 1</p>
+  <h2>Cloudflare 개요와 목적</h2>
+  <p class="sub">Cloudflare가 무엇이고, 집에서 서버를 운영할 때 어떤 문제를 해결하는지 정리합니다.</p>
+
+  <h3 id="ch1-1"><span class="n">1.1</span>Cloudflare란</h3>
+  <p>Cloudflare는 전 세계에 데이터센터를 둔 인터넷 인프라 회사입니다. 웹사이트 앞단에서 트래픽을 대신 받아 보호하고 빠르게 전달하는 <b>리버스 프록시 네트워크</b>를 운영합니다. 홈 서버 운영자가 주로 쓰는 서비스는 다음과 같습니다.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>서비스</th><th>하는 일</th><th>홈 서버에서의 쓰임</th></tr></thead>
+    <tbody>
+      <tr><td><b>Registrar</b></td><td>도메인 등록·갱신 (원가 판매)</td><td>내 서비스 주소(예: <code>example.com</code>) 확보</td></tr>
+      <tr><td><b>DNS</b></td><td>도메인 이름을 실제 주소로 연결</td><td><code>llm.example.com</code> 같은 하위 주소 관리</td></tr>
+      <tr><td><b>Tunnel (cloudflared)</b></td><td>내 PC와 Cloudflare 사이에 밖으로 나가는 터널 생성</td><td><b>포트포워딩 없이</b> 서비스 공개 (핵심)</td></tr>
+      <tr><td><b>Access</b></td><td>서비스 앞에 로그인 관문 설치</td><td>나와 허용한 사람만 접속</td></tr>
+      <tr><td><b>보안 기능</b></td><td>HTTPS 인증서, DDoS 방어, WAF</td><td>서버를 직접 노출하지 않고 보호</td></tr>
+      <tr><td><b>Cloudflare One 클라이언트</b></td><td>기기를 Cloudflare 사설망에 연결 (VPN과 비슷)</td><td>집 내부망 전체(192.168.x.x)에 원격 접속</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="ch1-2"><span class="n">1.2</span>홈 서버 공개의 어려움과 해결 방식</h3>
+  <figure>
+    <svg class="fig" viewBox="0 0 880 290" role="img" aria-label="포트포워딩 방식과 Cloudflare Tunnel 방식 비교">
+      <rect x="10" y="10" width="420" height="270" rx="6" fill="#F2F4F6"/>
+      <rect x="450" y="10" width="420" height="270" rx="6" fill="#E6EEF6"/>
+      <text x="220" y="36" text-anchor="middle" class="b">기존: 포트포워딩 + DDNS</text>
+      <text x="660" y="36" text-anchor="middle" class="b">Cloudflare Tunnel</text>
+      <!-- left -->
+      <rect x="30" y="70" width="90" height="36" rx="4" fill="#fff" stroke="#1E2B3A"/><text x="75" y="93" text-anchor="middle">방문자</text>
+      <line x1="120" y1="88" x2="200" y2="88" stroke="#A33A2E" stroke-width="2.5"/>
+      <rect x="200" y="62" width="100" height="52" rx="4" fill="#F8E7E4" stroke="#A33A2E"/><text x="250" y="84" text-anchor="middle" class="sm">공유기</text><text x="250" y="100" text-anchor="middle" class="sm">포트 개방</text>
+      <line x1="300" y1="88" x2="330" y2="88" stroke="#A33A2E" stroke-width="2.5"/>
+      <rect x="330" y="70" width="90" height="36" rx="4" fill="#fff" stroke="#1E2B3A"/><text x="375" y="93" text-anchor="middle">집 PC</text>
+      <text x="220" y="150" text-anchor="middle" class="sm">✗ 공인 IP 필요 (CGNAT면 불가)</text>
+      <text x="220" y="172" text-anchor="middle" class="sm">✗ IP가 바뀌면 DDNS로 따라가야 함</text>
+      <text x="220" y="194" text-anchor="middle" class="sm">✗ 집 IP와 열린 포트가 인터넷에 노출</text>
+      <text x="220" y="216" text-anchor="middle" class="sm">✗ HTTPS 인증서 직접 관리</text>
+      <text x="220" y="238" text-anchor="middle" class="sm">✗ 공유기 관리 권한이 없으면 시작 불가</text>
+      <!-- right -->
+      <rect x="465" y="70" width="80" height="36" rx="4" fill="#fff" stroke="#1E2B3A"/><text x="505" y="93" text-anchor="middle">방문자</text>
+      <line x1="545" y1="88" x2="590" y2="88" stroke="#2E5B88" stroke-width="2.5"/>
+      <rect x="590" y="62" width="110" height="52" rx="26" fill="#fff" stroke="#2E5B88"/><text x="645" y="84" text-anchor="middle" class="sm">Cloudflare</text><text x="645" y="100" text-anchor="middle" class="sm">(HTTPS·보안·인증)</text>
+      <rect x="760" y="70" width="90" height="36" rx="4" fill="#fff" stroke="#1E2B3A"/><text x="805" y="93" text-anchor="middle">집 PC</text>
+      <line x1="760" y1="88" x2="700" y2="88" stroke="#2F7552" stroke-width="3"/>
+      <text x="730" y="80" text-anchor="middle" class="sm" style="fill:#2F7552">◀ 터널</text>
+      <text x="660" y="150" text-anchor="middle" class="sm">✓ PC가 밖으로 연결 → 포트 개방 불필요</text>
+      <text x="660" y="172" text-anchor="middle" class="sm">✓ 공인 IP·DDNS 불필요 (CGNAT도 가능)</text>
+      <text x="660" y="194" text-anchor="middle" class="sm">✓ 집 IP 대신 Cloudflare 주소만 보임</text>
+      <text x="660" y="216" text-anchor="middle" class="sm">✓ HTTPS 인증서 자동</text>
+      <text x="660" y="238" text-anchor="middle" class="sm">✓ Access로 로그인한 사람만 통과</text>
+    </svg>
+    <figcaption><b>그림 1-1.</b> 포트포워딩 방식과 Cloudflare Tunnel 방식 비교 (Cloudflare 공식 문서 「Cloudflare Tunnel」 설명을 바탕으로 다시 그림)</figcaption>
+  </figure>
+
+  <h3 id="ch1-3"><span class="n">1.3</span>도입 판단 기준</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>상황</th><th>적합도</th><th>비고</th></tr></thead>
+    <tbody>
+      <tr><td>집 PC의 웹 서비스(웹 UI, 블로그, 대시보드)를 외부에서 사용</td><td><span class="tag t-in">매우 적합</span></td><td>Tunnel의 가장 기본 용도</td></tr>
+      <tr><td>공유기 설정 권한이 없음, CGNAT, 유동 IP</td><td><span class="tag t-in">매우 적합</span></td><td>나가는 연결만 쓰므로 영향 없음</td></tr>
+      <tr><td>가족·지인 몇 명과 서비스 공유 (로그인 필요)</td><td><span class="tag t-in">적합</span></td><td>Access 무료 범위 안</td></tr>
+      <tr><td>대용량 파일 업로드가 잦은 서비스</td><td><span class="tag t-chk">제한적</span></td><td>무료 요금제는 요청 1건당 업로드 100MB 제한 (11장)</td></tr>
+      <tr><td>응답에 수 분 이상 걸리는 요청</td><td><span class="tag t-chk">제한적</span></td><td>프록시 응답 시간 제한(약 2분)이 있음. LLM은 스트리밍 응답 사용 권장 (9.1절)</td></tr>
+      <tr><td>데이터가 제3자 서버에서 복호화되면 안 되는 서비스</td><td><span class="tag t-add">비권장</span></td><td>Cloudflare 앞단에서 HTTPS가 풀림. 종단 간 암호화가 필요하면 Tailscale 등 검토 (13장)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 2장 -->
+<section class="ch" id="ch2">
+  <p class="ch-label">CHAPTER 2</p>
+  <h2>활용 분야와 예시</h2>
+  <p class="sub">홈 서버·개인 서버 관점의 대표 활용과 이때 쓰는 기능입니다. 구성 방법은 4장, 실습은 9장을 참고하십시오.</p>
+  <div class="uses">
+    <div class="use"><h4>① 로컬 LLM 원격 사용</h4><span class="tech">Tunnel + Access</span>
+      <ul><li>집 GPU PC의 LLM 웹 UI를 외출 중 휴대폰으로 사용</li><li>가족·팀원에게 계정별로 사용 허용</li></ul></div>
+    <div class="use"><h4>② 개인 웹사이트·블로그</h4><span class="tech">Tunnel (공개)</span>
+      <ul><li>집 PC에서 정적 사이트·포트폴리오 운영</li><li>Cloudflare 캐시로 방문자가 많아도 PC 부담 감소</li></ul></div>
+    <div class="use"><h4>③ 개인 클라우드·사진 저장소</h4><span class="tech">Tunnel + Access</span>
+      <ul><li>NAS·사진 관리 서비스 원격 접속</li><li>큰 파일은 업로드 제한에 유의 (11장)</li></ul></div>
+    <div class="use"><h4>④ 홈 자동화·대시보드</h4><span class="tech">Tunnel + Access</span>
+      <ul><li>홈 자동화 제어 화면 외부 접속</li><li>모니터링 대시보드 확인</li></ul></div>
+    <div class="use"><h4>⑤ 개발 서버 임시 공유</h4><span class="tech">Quick Tunnel</span>
+      <ul><li>계정·도메인 없이 임시 주소로 바로 공유</li><li>외부 서비스의 웹훅 수신 시험</li></ul></div>
+    <div class="use"><h4>⑥ 원격 데스크톱·SSH</h4><span class="tech">브라우저 RDP·SSH (Access)</span>
+      <ul><li>프로그램 설치 없이 브라우저로 집 PC 원격 제어</li><li>리눅스 서버 SSH 관리</li></ul></div>
+    <div class="use"><h4>⑦ API 엔드포인트 제공</h4><span class="tech">Tunnel + Access 서비스 토큰</span>
+      <ul><li>집에서 돌리는 LLM API를 내 앱·스크립트에서 호출</li><li>토큰이 있는 요청만 통과</li></ul></div>
+    <div class="use"><h4>⑧ 집 내부망 전체 접근</h4><span class="tech">Cloudflare One 클라이언트</span>
+      <ul><li>집 공유기 관리 화면, 프린터, NAS 직접 접속</li><li>웹이 아닌 프로토콜(DB, SMB 등)</li></ul></div>
+  </div>
+</section>
+
+<!-- 3장 -->
+<section class="ch" id="ch3">
+  <p class="ch-label">CHAPTER 3</p>
+  <h2>적용 기술</h2>
+  <p class="sub">"포트를 열지 않고도 공개할 수 있는 이유"와 "허용한 사람만 들어오게 하는 원리"를 기술 요소별로 설명합니다.</p>
+
+  <h3 id="ch3-1"><span class="n">3.1</span>리버스 프록시 네트워크</h3>
+  <ul>
+    <li>방문자가 <code>llm.example.com</code>에 접속하면, DNS는 집 PC가 아니라 <b>가까운 Cloudflare 데이터센터</b>의 주소를 알려 줍니다.</li>
+    <li>Cloudflare가 요청을 대신 받아 HTTPS를 처리하고, 보안 검사(DDoS 방어, WAF)를 한 뒤 원래 서버(오리진)로 전달합니다.</li>
+    <li>그래서 집 IP는 드러나지 않습니다. 반대로 <b>HTTPS가 Cloudflare에서 한 번 풀렸다가 다시 암호화</b>되므로, Cloudflare가 내용을 처리할 수 있는 구조라는 점은 알아 두어야 합니다.</li>
+  </ul>
+
+  <h3 id="ch3-2"><span class="n">3.2</span>Cloudflare Tunnel (cloudflared)</h3>
+  <figure>
+    <svg class="fig" viewBox="0 0 880 270" role="img" aria-label="Cloudflare Tunnel 동작 원리">
+      <rect x="20" y="40" width="300" height="200" rx="8" fill="#F2F4F6" stroke="#D5DBE1"/>
+      <text x="170" y="62" text-anchor="middle" class="sm">집 (공유기 뒤, 들어오는 포트 모두 닫힘)</text>
+      <rect x="40" y="90" width="120" height="44" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="100" y="110" text-anchor="middle" class="b">로컬 서비스</text><text x="100" y="126" text-anchor="middle" class="sm">localhost:3000</text>
+      <rect x="185" y="90" width="115" height="44" rx="5" fill="#E6EEF6" stroke="#2E5B88"/><text x="242" y="110" text-anchor="middle" class="b">cloudflared</text><text x="242" y="126" text-anchor="middle" class="sm">(커넥터)</text>
+      <line x1="160" y1="112" x2="185" y2="112" stroke="#1E2B3A"/>
+      <rect x="185" y="170" width="115" height="44" rx="5" fill="#FBF1E1" stroke="#9A5F0E"/><text x="242" y="190" text-anchor="middle" class="sm">공유기</text><text x="242" y="205" text-anchor="middle" class="sm">설정 변경 없음</text>
+      <ellipse cx="560" cy="112" rx="120" ry="56" fill="#E6EEF6" stroke="#2E5B88"/>
+      <text x="560" y="104" text-anchor="middle" class="b">Cloudflare 네트워크</text>
+      <text x="560" y="124" text-anchor="middle" class="sm">HTTPS · DDoS · WAF · Access</text>
+      <path d="M300 104 L440 104" stroke="#2F7552" stroke-width="4" fill="none"/>
+      <polygon points="440,98 452,104 440,110" fill="#2F7552"/>
+      <text x="370" y="94" text-anchor="middle" class="sm" style="fill:#2F7552">① 밖으로 나가는 연결</text>
+      <path d="M440 122 L300 122" stroke="#2E5B88" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+      <text x="370" y="140" text-anchor="middle" class="sm">③ 같은 연결로 요청 전달</text>
+      <rect x="760" y="90" width="100" height="44" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="810" y="117" text-anchor="middle">방문자</text>
+      <line x1="680" y1="112" x2="760" y2="112" stroke="#1E2B3A" stroke-width="2"/>
+      <text x="720" y="102" text-anchor="middle" class="sm">② 접속</text>
+      <text x="440" y="262" text-anchor="middle" class="sm">cloudflared가 먼저 연결을 맺어 두고, Cloudflare는 그 연결을 통해 서비스에 도달 (집 공인 IP·열린 포트 불필요)</text>
+    </svg>
+    <figcaption><b>그림 3-1.</b> Cloudflare Tunnel 동작 원리 (Cloudflare 공식 문서 「Tunnel concepts」, 「Cloudflare Tunnel」 내용을 다시 그림)</figcaption>
+  </figure>
+  <ul>
+    <li>서버 PC에 <b>cloudflared</b>라는 작은 프로그램을 설치하면, Cloudflare로 나가는 암호화 연결(양자내성 암호 적용)을 맺습니다.</li>
+    <li>연결이 안에서 시작되므로 공유기에 들어오는 포트를 열 필요가 없습니다. 대부분의 방화벽은 나가는 연결을 기본으로 허용합니다.</li>
+    <li>대시보드에서 <b>공개 주소 → 로컬 서비스</b>로 연결 규칙을 정합니다. 예: <code>llm.example.com</code> → <code>http://localhost:3000</code></li>
+    <li>방화벽이 엄격한 망이라면 서버가 Cloudflare의 <b>7844 포트</b>로 나갈 수 있는지 확인합니다.</li>
+  </ul>
+
+  <h3 id="ch3-3"><span class="n">3.3</span>Access — 서비스 앞의 인증 관문</h3>
+  <figure>
+    <svg class="fig" viewBox="0 0 880 200" role="img" aria-label="Access 인증 흐름">
+      <rect x="20" y="70" width="110" height="48" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="75" y="99" text-anchor="middle">사용자</text>
+      <line x1="130" y1="94" x2="210" y2="94" stroke="#1E2B3A" stroke-width="2"/>
+      <rect x="210" y="56" width="200" height="76" rx="6" fill="#FBF1E1" stroke="#9A5F0E"/>
+      <text x="310" y="80" text-anchor="middle" class="b">Access 로그인</text>
+      <text x="310" y="100" text-anchor="middle" class="sm">메일 일회용 PIN</text>
+      <text x="310" y="118" text-anchor="middle" class="sm">또는 Google·GitHub 등</text>
+      <line x1="410" y1="94" x2="500" y2="94" stroke="#2F7552" stroke-width="3"/>
+      <text x="455" y="84" text-anchor="middle" class="sm" style="fill:#2F7552">정책 통과</text>
+      <rect x="500" y="66" width="140" height="56" rx="6" fill="#E6EEF6" stroke="#2E5B88"/><text x="570" y="90" text-anchor="middle" class="b">Tunnel</text><text x="570" y="108" text-anchor="middle" class="sm">cloudflared</text>
+      <line x1="640" y1="94" x2="720" y2="94" stroke="#1E2B3A" stroke-width="2"/>
+      <rect x="720" y="70" width="140" height="48" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="790" y="99" text-anchor="middle">내 서비스</text>
+      <path d="M310 132 L310 170" stroke="#A33A2E" stroke-width="2" fill="none"/>
+      <text x="310" y="188" text-anchor="middle" class="sm" style="fill:#A33A2E">허용 목록에 없으면 차단 (서비스 화면에 도달 못 함)</text>
+    </svg>
+    <figcaption><b>그림 3-2.</b> Access 인증 흐름 (Cloudflare 공식 문서 「Self-hosted applications」, 「One-time PIN login」 내용을 다시 그림)</figcaption>
+  </figure>
+  <ul>
+    <li>Access는 서비스 앞에 인증 계층을 두어, <b>서비스의 로그인 화면이 보이기 전에</b> 사용자를 확인합니다.</li>
+    <li><b>일회용 PIN(OTP):</b> 외부 로그인 연동 없이, 허용한 메일 주소로 PIN을 보내 확인합니다. PIN은 요청 후 10분이 지나면 만료됩니다.</li>
+    <li><b>정책(Policy):</b> "이 메일 주소들만 허용"처럼 규칙을 정합니다. 사용자를 추가하려면 정책에 메일 주소를 넣으면 됩니다.</li>
+    <li>서비스 자체에 로그인 기능이 약하거나 없어도(예: 일부 LLM 웹 UI, 대시보드) Access로 보호할 수 있습니다.</li>
+  </ul>
+
+  <h3 id="ch3-4"><span class="n">3.4</span>도메인과 DNS</h3>
+  <ul>
+    <li>Tunnel로 공개 주소를 만들려면 <b>Cloudflare에 등록된 도메인</b>이 필요합니다. 도메인 없이 쓰는 임시 주소(Quick Tunnel)는 9.4절에서 다룹니다.</li>
+    <li>Cloudflare Registrar는 등록 기관과 ICANN에 내는 비용만 받고 수수료를 붙이지 않습니다. 단, Cloudflare에서 산 도메인은 Cloudflare 네임서버를 써야 합니다.</li>
+    <li>다른 곳에서 산 도메인은 네임서버를 Cloudflare로 바꾸면 똑같이 쓸 수 있습니다 (6장).</li>
+  </ul>
+
+  <h3 id="ch3-5"><span class="n">3.5</span>사설망 연결 (Cloudflare One 클라이언트)</h3>
+  <p>Tunnel에 공개 주소 대신 <b>내부 대역(CIDR)</b>을 연결하고, 접속하는 기기에 Cloudflare One 클라이언트(구 WARP)를 설치하면, 웹이 아닌 서비스까지 포함해 집 내부망에 VPN처럼 접속할 수 있습니다. 이때 내부 장비에는 cloudflared가 실행 중인 PC의 주소로 접속이 기록됩니다.</p>
+
+  <h3 id="ch3-6"><span class="n">3.6</span>용어</h3>
+  <dl class="terms">
+    <dt>오리진 (origin)</dt><dd>실제 서비스가 돌아가는 서버. 이 문서에서는 집 PC</dd>
+    <dt>cloudflared</dt><dd>오리진에 설치하는 Tunnel 커넥터 프로그램</dd>
+    <dt>Tunnel</dt><dd>cloudflared와 Cloudflare 사이의 나가는 연결. 하나의 Tunnel에 여러 서비스를 연결할 수 있음</dd>
+    <dt>Published application</dt><dd>Tunnel에 공개 주소(하위 도메인)를 연결한 경로 (이전 메뉴 이름: Public hostname)</dd>
+    <dt>Zero Trust / Cloudflare One</dt><dd>Access, 사설망 연결 등 보안 접속 기능을 묶은 대시보드</dd>
+    <dt>Access 애플리케이션</dt><dd>Access로 보호할 대상(주소)과 정책을 묶은 단위</dd>
+    <dt>OTP (일회용 PIN)</dt><dd>메일로 받는 일회용 로그인 코드</dd>
+    <dt>서비스 토큰</dt><dd>사람이 아닌 프로그램·스크립트가 Access를 통과할 때 쓰는 인증 정보</dd>
+  </dl>
+</section>
+
+<!-- 4장 -->
+<section class="ch" id="ch4">
+  <p class="ch-label">CHAPTER 4</p>
+  <h2>구성 유형</h2>
+  <p class="sub">서비스의 공개 범위에 따라 네 가지 중에서 고릅니다. 홈 서버의 개인 서비스는 대부분 <b>유형 C</b>가 맞습니다.</p>
+  <div class="pat">
+    <figure>
+      <svg class="fig" viewBox="0 0 420 170" role="img" aria-label="유형 A Quick Tunnel">
+        <text x="210" y="24" text-anchor="middle" class="b">A. Quick Tunnel (임시)</text>
+        <rect x="20" y="62" width="100" height="40" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="70" y="87" text-anchor="middle">방문자</text>
+        <line x1="120" y1="82" x2="160" y2="82" stroke="#1E2B3A" stroke-width="2"/>
+        <rect x="160" y="56" width="120" height="52" rx="26" fill="#E6EEF6" stroke="#2E5B88"/><text x="220" y="78" text-anchor="middle" class="sm">임의 주소</text><text x="220" y="94" text-anchor="middle" class="sm">*.trycloudflare.com</text>
+        <line x1="280" y1="82" x2="310" y2="82" stroke="#2F7552" stroke-width="3"/>
+        <rect x="310" y="62" width="95" height="40" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="357" y="87" text-anchor="middle">개발 PC</text>
+        <text x="210" y="140" text-anchor="middle" class="sm">계정·도메인 불필요 · 실행할 때마다 주소 바뀜</text>
+        <text x="210" y="158" text-anchor="middle" class="sm">예: 시연, 웹훅 시험</text>
+      </svg>
+      <figcaption><b>그림 4-1.</b> 유형 A — 명령 한 줄로 임시 공유</figcaption>
+    </figure>
+    <figure>
+      <svg class="fig" viewBox="0 0 420 170" role="img" aria-label="유형 B 공개 서비스">
+        <text x="210" y="24" text-anchor="middle" class="b">B. 도메인 + Tunnel (공개)</text>
+        <rect x="20" y="62" width="100" height="40" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="70" y="87" text-anchor="middle">누구나</text>
+        <line x1="120" y1="82" x2="160" y2="82" stroke="#1E2B3A" stroke-width="2"/>
+        <rect x="160" y="56" width="120" height="52" rx="26" fill="#E6EEF6" stroke="#2E5B88"/><text x="220" y="78" text-anchor="middle" class="sm">blog.example.com</text><text x="220" y="94" text-anchor="middle" class="sm">(캐시·보안)</text>
+        <line x1="280" y1="82" x2="310" y2="82" stroke="#2F7552" stroke-width="3"/>
+        <rect x="310" y="62" width="95" height="40" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="357" y="87" text-anchor="middle">집 PC</text>
+        <text x="210" y="140" text-anchor="middle" class="sm">고정된 내 도메인 · 로그인 없이 공개</text>
+        <text x="210" y="158" text-anchor="middle" class="sm">예: 블로그, 포트폴리오</text>
+      </svg>
+      <figcaption><b>그림 4-2.</b> 유형 B — 누구나 보는 공개 서비스</figcaption>
+    </figure>
+    <figure>
+      <svg class="fig" viewBox="0 0 420 170" role="img" aria-label="유형 C Tunnel과 Access">
+        <text x="210" y="24" text-anchor="middle" class="b">C. Tunnel + Access (개인용, 권장)</text>
+        <rect x="10" y="62" width="85" height="40" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="52" y="87" text-anchor="middle">나·가족</text>
+        <line x1="95" y1="82" x2="120" y2="82" stroke="#1E2B3A" stroke-width="2"/>
+        <rect x="120" y="58" width="80" height="48" rx="5" fill="#FBF1E1" stroke="#9A5F0E"/><text x="160" y="80" text-anchor="middle" class="sm">Access</text><text x="160" y="96" text-anchor="middle" class="sm">로그인</text>
+        <line x1="200" y1="82" x2="220" y2="82" stroke="#2F7552" stroke-width="2"/>
+        <rect x="220" y="56" width="100" height="52" rx="26" fill="#E6EEF6" stroke="#2E5B88"/><text x="270" y="86" text-anchor="middle" class="sm">llm.example.com</text>
+        <line x1="320" y1="82" x2="335" y2="82" stroke="#2F7552" stroke-width="3"/>
+        <rect x="335" y="62" width="75" height="40" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="372" y="87" text-anchor="middle">집 PC</text>
+        <text x="210" y="140" text-anchor="middle" class="sm">허용한 메일 주소만 접속</text>
+        <text x="210" y="158" text-anchor="middle" class="sm">예: 로컬 LLM, 개인 클라우드, 원격 데스크톱</text>
+      </svg>
+      <figcaption><b>그림 4-3.</b> 유형 C — 나와 허용한 사람만 쓰는 개인 서비스</figcaption>
+    </figure>
+    <figure>
+      <svg class="fig" viewBox="0 0 420 170" role="img" aria-label="유형 D 사설망 연결">
+        <text x="210" y="24" text-anchor="middle" class="b">D. 사설망 연결 (클라이언트)</text>
+        <rect x="10" y="58" width="100" height="48" rx="5" fill="#fff" stroke="#1E2B3A"/><text x="60" y="78" text-anchor="middle" class="sm">노트북</text><text x="60" y="94" text-anchor="middle" class="sm">(One 클라이언트)</text>
+        <line x1="110" y1="82" x2="150" y2="82" stroke="#2F7552" stroke-width="3"/>
+        <rect x="150" y="56" width="100" height="52" rx="26" fill="#E6EEF6" stroke="#2E5B88"/><text x="200" y="86" text-anchor="middle" class="sm">Cloudflare</text>
+        <line x1="250" y1="82" x2="280" y2="82" stroke="#2F7552" stroke-width="3"/>
+        <rect x="280" y="44" width="130" height="80" rx="6" fill="#F2F4F6" stroke="#D5DBE1"/><text x="345" y="64" text-anchor="middle" class="sm">집 LAN 192.168.1.0/24</text><text x="345" y="88" text-anchor="middle" class="sm">PC·NAS·프린터</text><text x="345" y="106" text-anchor="middle" class="sm">(cloudflared)</text>
+        <text x="210" y="150" text-anchor="middle" class="sm">웹이 아닌 프로토콜까지 VPN처럼 사용</text>
+      </svg>
+      <figcaption><b>그림 4-4.</b> 유형 D — 집 내부망 전체 접속</figcaption>
+    </figure>
+  </div>
+  <div class="call"><p><b>공식 그림 보기:</b> 공식 구성도는 <a href="https://developers.cloudflare.com/tunnel/">Cloudflare Tunnel</a>, <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/">Tunnel (Zero Trust)</a>, <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/private-net/cloudflared/">Connect private networks</a> 문서에서 볼 수 있습니다.</p></div>
+</section>
+
+<!-- 5장 -->
+<section class="ch" id="ch5">
+  <p class="ch-label">CHAPTER 5</p>
+  <h2>준비</h2>
+  <h3>5.1 계정·도메인·비용</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>항목</th><th>내용</th><th>비용</th></tr></thead>
+    <tbody>
+      <tr><td>Cloudflare 계정</td><td><code>dash.cloudflare.com</code>에서 가입 (메일 인증)</td><td>무료</td></tr>
+      <tr><td>도메인</td><td>Cloudflare Registrar에서 구매하거나, 가진 도메인의 네임서버를 Cloudflare로 변경</td><td>원가 (예: .com 연 약 $10~11) <span class="tag t-chk">구매 시 최신 가격 확인</span></td></tr>
+      <tr><td>Tunnel</td><td>모든 요금제에서 사용 가능</td><td>무료</td></tr>
+      <tr><td>Access (Zero Trust)</td><td>무료 요금제는 50명 미만 팀용. 초과 시 유료</td><td>50명 미만 무료 / 초과 시 사용자당 월 $7 (연간 결제) <span class="tag t-chk">최신 가격 확인</span></td></tr>
+    </tbody>
+  </table></div>
+  <h3>5.2 설치 전 확인표</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>항목</th><th>값</th><th>비고</th></tr></thead>
+    <tbody>
+      <tr><td>공개할 서비스와 로컬 주소</td><td contenteditable="true"></td><td>예: LLM 웹 UI → <code>http://localhost:3000</code></td></tr>
+      <tr><td>사용할 하위 주소</td><td contenteditable="true"></td><td>예: <code>llm.example.com</code></td></tr>
+      <tr><td>공개 범위 (유형 A~D)</td><td contenteditable="true"></td><td>개인 서비스는 C</td></tr>
+      <tr><td>서버 PC OS</td><td contenteditable="true"></td><td>Windows / Linux / macOS / Docker</td></tr>
+      <tr><td>허용할 사용자 메일</td><td contenteditable="true"></td><td>Access 정책에 등록</td></tr>
+      <tr><td>PC 상시 가동 여부</td><td contenteditable="true"></td><td>절전·자동 업데이트 재부팅 설정 확인</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:12.5px;color:var(--muted)">값 칸은 클릭해서 직접 적을 수 있습니다.</p>
+</section>
+
+<!-- 6장 -->
+<section class="ch" id="ch6">
+  <p class="ch-label">CHAPTER 6</p>
+  <h2>도메인 연결</h2>
+  <h3>6.1 새 도메인 구매 (Cloudflare Registrar)</h3>
+  <ol class="steps">
+    <li><div><b>도메인 검색·구매</b><br>대시보드 → Domain Registration → Register Domains → 원하는 이름 검색 → 결제<span class="exp">기대 결과: 도메인이 계정에 추가되고 DNS가 자동으로 Cloudflare로 설정됨</span></div></li>
+  </ol>
+  <h3>6.2 가진 도메인 연결 (다른 등록 업체)</h3>
+  <ol class="steps">
+    <li><div><b>사이트 추가</b><br>대시보드 → Add a domain → 도메인 입력 → Free 요금제 선택<span class="exp">기존 DNS 레코드를 자동으로 가져옴. 메일(MX) 레코드가 빠지지 않았는지 확인</span></div></li>
+    <li><div><b>네임서버 변경</b><br>Cloudflare가 알려 준 네임서버 2개를 도메인 등록 업체 관리 화면에 입력<span class="exp">기대 결과: 반영되면(수 분~최대 하루) 대시보드에 Active 표시</span></div></li>
+  </ol>
+  <div class="call warn"><p><b>주의:</b> 이미 쓰고 있는 도메인(회사 메일 등)의 네임서버를 바꾸면 모든 DNS 관리가 Cloudflare로 넘어갑니다. 개인 서버용으로는 별도 도메인을 쓰는 것이 안전합니다.</p></div>
+</section>
+
+<!-- 7장 -->
+<section class="ch" id="ch7">
+  <p class="ch-label">CHAPTER 7</p>
+  <h2>Tunnel 만들기</h2>
+  <p class="sub">대시보드에서 Tunnel을 만들고, 서버 PC에 cloudflared를 설치한 뒤, 공개 주소를 로컬 서비스에 연결합니다. 메뉴 이름은 Cloudflare 화면 개편에 따라 조금씩 다를 수 있습니다.</p>
+  <h3>7.1 Tunnel 생성과 커넥터 설치</h3>
+  <ol class="steps">
+    <li><div><b>Tunnel 생성</b><br>대시보드 → Networking → Tunnels → Create a tunnel → 이름 입력(예: <code>home-pc</code>) → Create Tunnel</div></li>
+    <li><div><b>커넥터 설치</b><br>서버 PC의 OS를 선택하면 <b>토큰이 포함된 설치 명령</b>이 표시됩니다. 이 명령을 복사해 서버 PC의 터미널(Windows는 관리자 PowerShell)에서 그대로 실행합니다.<span class="exp">cloudflared가 서비스로 등록되어 재부팅 후에도 자동 실행됨</span></div></li>
+    <li><div><b>연결 확인</b><br>연결이 맺어지면 Continue → Tunnels 목록에서 상태가 <b>Healthy</b>인지 확인<span class="exp">Inactive·Down·Degraded이면 11장 참고</span></div></li>
+  </ol>
+  <div class="call stop"><p><b>토큰 관리:</b> 설치 명령의 토큰은 이 Tunnel을 운영할 수 있는 비밀 값입니다. 문서, 채팅, 스크린샷, Git 저장소에 남기지 마십시오.</p></div>
+  <h3>7.2 공개 주소 연결 (Published application)</h3>
+  <ol class="steps">
+    <li><div><b>경로 추가</b><br>Networking → Tunnels → 내 Tunnel → Routes 탭 → Add route → Published application</div></li>
+    <li><div><b>주소와 서비스 입력</b><br>Subdomain: <code>llm</code> / Domain: <code>example.com</code> / Service URL: <code>http://localhost:3000</code> → Add route<span class="exp">기대 결과: <code>https://llm.example.com</code>이 인터넷에서 열림 (HTTPS 자동)</span></div></li>
+  </ol>
+  <div class="call warn"><p><b>바로 공개되는 것에 주의:</b> 이 단계가 끝나면 주소를 아는 누구나 접속할 수 있습니다. 개인 서비스라면 <b>경로를 추가하기 전에 8장의 Access를 먼저 설정</b>하거나, 추가한 직후 바로 Access를 적용하십시오.</p></div>
+  <div class="call"><p><b>참고:</b> 오리진이 이미 HTTPS를 쓰거나 HTTP를 HTTPS로 강제로 넘긴다면, 공식 문서의 HTTPS origin 안내를 확인한 뒤 Service URL을 정하십시오. 하나의 Tunnel에 여러 주소(예: <code>llm.</code>, <code>blog.</code>, <code>nas.</code>)를 추가할 수 있습니다.</p></div>
+  <h3>7.3 집 내부망 연결 (유형 D, 선택)</h3>
+  <p>Networking → Routes → Create route → Tunnel CIDR → 내 Tunnel 선택 → Network에 <code>192.168.1.0/24</code> 같은 내부 대역 입력. 접속하는 기기에는 Cloudflare One 클라이언트를 설치하고 같은 조직에 로그인합니다.</p>
+</section>
+
+<!-- 8장 -->
+<section class="ch" id="ch8">
+  <p class="ch-label">CHAPTER 8</p>
+  <h2>Access로 보호하기</h2>
+  <p class="sub">개인 서비스 앞에 로그인 관문을 둡니다. 외부 로그인 연동 없이 메일 일회용 PIN만으로 시작할 수 있습니다.</p>
+  <ol class="steps">
+    <li><div><b>로그인 방법 추가 (최초 1회)</b><br>Zero Trust(Cloudflare One) → Integrations → Identity providers → Add new identity provider → <b>One-time PIN</b><span class="exp">이 설정이 없으면 PIN 메일이 발송되지 않습니다</span></div></li>
+    <li><div><b>애플리케이션 만들기</b><br>Access controls → Applications → Create new application → <b>Self-hosted and private</b> → Add public hostname → <code>llm.example.com</code> 입력</div></li>
+    <li><div><b>정책 만들기</b><br>Access policies → 새 정책 → Action: <b>Allow</b> → Include: <b>Emails</b>에 허용할 메일 주소 입력 (예: 나, 가족)</div></li>
+    <li><div><b>세션 시간 설정</b><br>Session Duration: 다시 로그인을 요구할 주기 (예: 24시간)</div></li>
+    <li><div><b>확인</b><br>브라우저 시크릿 창에서 <code>https://llm.example.com</code> 접속 → 메일 입력 → 받은 PIN 입력<span class="exp">기대 결과: 허용한 메일만 서비스 화면으로 이동. PIN은 10분 뒤 만료</span></div></li>
+  </ol>
+  <div class="call"><p><b>Google·GitHub 로그인:</b> 같은 Identity providers 메뉴에서 추가하면, PIN 대신 평소 계정으로 로그인할 수 있습니다. 회사 메일 보안 도구가 메일 속 링크를 먼저 열어 PIN이 "이미 사용됨"으로 나오는 경우가 있는데, 이때는 다른 로그인 방법을 추가하는 것이 편리합니다.</p></div>
+</section>
+
+<!-- 9장 -->
+<section class="ch" id="ch9">
+  <p class="ch-label">CHAPTER 9</p>
+  <h2>활용 실습</h2>
+
+  <h3 id="ch9-1"><span class="n">9.1</span>로컬 LLM 웹 UI 외부 접속 (유형 C)</h3>
+  <div class="diagram">[외출 중 휴대폰] ── https://llm.example.com ── Access(메일 PIN) ── Tunnel ──┐
+                                                                         ▼
+[집 GPU PC]  cloudflared ── LLM 웹 UI (localhost:3000) ── LLM 엔진 API (localhost 전용)</div>
+  <ol class="steps">
+    <li><div><b>로컬에서 먼저 확인</b><br>집 PC 브라우저에서 <code>http://localhost:3000</code>이 정상으로 열리는지 확인</div></li>
+    <li><div><b>Access 먼저 설정</b><br>8장 절차로 <code>llm.example.com</code> 애플리케이션과 허용 메일 정책 생성</div></li>
+    <li><div><b>Tunnel 경로 연결</b><br>7.2절: <code>llm</code> → <code>http://localhost:3000</code></div></li>
+    <li><div><b>휴대폰에서 시험</b><br>Wi-Fi를 끄고 LTE로 접속 → PIN 로그인 → 웹 UI 자체 로그인</div></li>
+  </ol>
+  <div class="call warn">
+    <p><b>LLM 운영 시 주의할 점</b></p>
+    <p>① <b>LLM 엔진의 API 포트는 직접 공개하지 마십시오.</b> 인증 없는 API가 외부에 열리면 누구나 GPU를 쓸 수 있습니다. 웹 UI만 Tunnel로 공개하고, API를 외부 앱에서 써야 한다면 Access 서비스 토큰을 적용한 별도 주소로 공개합니다.</p>
+    <p>② <b>스트리밍 응답을 켜십시오.</b> Cloudflare는 오리진이 일정 시간(기본 약 2분) 안에 응답하지 않으면 524 오류를 냅니다. 긴 답변을 한 번에 받는 방식은 이 제한에 걸릴 수 있습니다. 토큰 단위로 흘려보내는 스트리밍 방식을 쓰십시오.</p>
+    <p>③ <b>파일 업로드</b>(문서 RAG 등)는 무료 요금제에서 요청 1건당 100MB를 넘을 수 없습니다.</p>
+  </div>
+
+  <h3 id="ch9-2"><span class="n">9.2</span>개인 웹사이트 공개 (유형 B)</h3>
+  <p>집 PC에서 웹 서버(예: <code>http://localhost:8080</code>)를 띄운 뒤, 7.2절에서 <code>blog</code> → <code>http://localhost:8080</code> 경로를 추가하면 됩니다. Access는 적용하지 않습니다. 정적 파일은 Cloudflare 캐시가 대신 응답하므로, 방문자가 늘어도 집 PC와 회선의 부담이 줄어듭니다.</p>
+
+  <h3 id="ch9-3"><span class="n">9.3</span>원격 데스크톱·SSH (브라우저)</h3>
+  <ul>
+    <li><b>브라우저 기반 RDP:</b> Windows PC를 RDP 프로그램이나 VPN 없이 브라우저에서 원격으로 제어할 수 있습니다. 모든 Cloudflare 고객이 쓸 수 있는 정식 기능입니다. 공개 주소(public hostname)에서만 동작합니다.</li>
+    <li><b>설정 요약:</b> Tunnel 경로를 RDP(<code>rdp://localhost:3389</code>)나 SSH로 연결 → Access 애플리케이션에서 브라우저 렌더링(RDP/SSH) 사용 설정 → 허용 메일 정책 적용</li>
+    <li>원격 데스크톱 포트를 인터넷에 직접 열지 않으므로, 무차별 대입 같은 공격에 노출되지 않습니다.</li>
+  </ul>
+  <div class="call"><p><b>공식 절차:</b> 세부 설정 화면은 <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/use-cases/rdp/rdp-browser/">Connect to RDP in a browser</a> 문서를 따르십시오.</p></div>
+
+  <h3 id="ch9-4"><span class="n">9.4</span>임시 공유 — Quick Tunnel (유형 A)</h3>
+  <div class="code"><div class="h">터미널 (cloudflared 설치 후, 계정·도메인 불필요)</div><pre>cloudflared tunnel --url http://localhost:8080
+# 출력된 https://임의이름.trycloudflare.com 주소를 상대에게 전달
+# Ctrl+C로 종료하면 주소도 사라지고, 다시 실행하면 새 주소가 만들어짐</pre></div>
+  <div class="call warn"><p><b>주의:</b> Quick Tunnel 주소에는 인증이 없습니다. 시연이나 시험용으로만 쓰고, 끝나면 바로 종료하십시오.</p></div>
+</section>
+
+<!-- 10장 -->
+<section class="ch" id="ch10">
+  <p class="ch-label">CHAPTER 10</p>
+  <h2>보안·운영 수칙</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>수칙</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td>개인 서비스는 반드시 Access 적용</td><td>Tunnel만 연결하면 주소를 아는 누구나 접속할 수 있음</td></tr>
+      <tr><td>Access와 서비스 자체 로그인을 함께 사용 (이중 잠금)</td><td>한쪽 설정이 실수로 풀려도 보호가 유지됨</td></tr>
+      <tr><td>관리용 API·DB·원격 포트는 공개 주소로 열지 않음</td><td>필요하면 서비스 토큰, 브라우저 RDP/SSH, 사설망(유형 D) 사용</td></tr>
+      <tr><td>Tunnel 토큰을 외부에 남기지 않음</td><td>토큰이 유출되면 다른 곳에서 내 Tunnel을 운영할 수 있음. 유출이 의심되면 Tunnel을 새로 만듦</td></tr>
+      <tr><td>Cloudflare 계정에 2단계 인증 적용</td><td>계정이 곧 모든 공개 설정의 관리 권한</td></tr>
+      <tr><td>서버 PC의 OS·서비스·cloudflared를 최신으로 유지</td><td>공개 서비스의 취약점이 가장 큰 위험</td></tr>
+      <tr><td>민감한 데이터는 Cloudflare 경유 여부를 먼저 판단</td><td>앞단에서 HTTPS가 풀리는 구조 (3.1절)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>정기 점검 (월 1회)</h3>
+  <ul class="check">
+    <li><input type="checkbox" id="m1"><label for="m1">Tunnel 상태 Healthy 확인<span class="d">Networking → Tunnels</span></label><input type="text" aria-label="Tunnel 점검" placeholder="점검일·결과"></li>
+    <li><input type="checkbox" id="m2"><label for="m2">Access 정책의 허용 메일 검토<span class="d">더 이상 쓰지 않는 사람 제거</span></label><input type="text" aria-label="Access 점검" placeholder="점검일·결과"></li>
+    <li><input type="checkbox" id="m3"><label for="m3">공개 경로 목록 검토<span class="d">쓰지 않는 하위 주소 삭제</span></label><input type="text" aria-label="경로 점검" placeholder="점검일·결과"></li>
+    <li><input type="checkbox" id="m4"><label for="m4">cloudflared 업데이트<span class="d">대시보드의 커넥터 버전 확인</span></label><input type="text" aria-label="업데이트" placeholder="버전"></li>
+  </ul>
+</section>
+
+<!-- 11장 -->
+<section class="ch" id="ch11">
+  <p class="ch-label">CHAPTER 11</p>
+  <h2>제한 사항·문제 해결</h2>
+  <h3>11.1 알아 둘 제한 (무료 요금제 기준)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>항목</th><th>제한</th><th>대응</th></tr></thead>
+    <tbody>
+      <tr><td>요청 본문(업로드) 크기</td><td>Free 100MB (넘으면 413 오류)</td><td>업로드를 여러 조각으로 나누는 기능 사용, 또는 사설망(유형 D)으로 전송</td></tr>
+      <tr><td>오리진 응답 대기 시간</td><td>기본 약 100~120초 (넘으면 524 오류). 공식 문서 시점마다 표기가 다름</td><td>스트리밍 응답, 작업을 비동기 방식으로 변경</td></tr>
+      <tr><td>Access 사용자 수</td><td>무료는 50명 미만</td><td>초과하면 유료 요금제</td></tr>
+      <tr><td>브라우저 RDP</td><td>공개 주소에서만 동작</td><td>사설 IP로 쓰려면 One 클라이언트 + RDP 프로그램</td></tr>
+    </tbody>
+  </table></div>
+  <h3>11.2 증상별 조치</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>증상</th><th>점검</th><th>조치</th></tr></thead>
+    <tbody>
+      <tr><td>Tunnel 상태가 Inactive·Down</td><td>서버 PC 전원·인터넷, cloudflared 서비스</td><td>서비스 재시작. 방화벽이 7844 포트로 나가는 연결을 막는지 확인</td></tr>
+      <tr><td>502 / Bad Gateway</td><td>Service URL의 주소·포트, 로컬 서비스 동작</td><td>서버 PC에서 <code>http://localhost:포트</code>가 열리는지 먼저 확인</td></tr>
+      <tr><td>524 / A timeout occurred</td><td>응답이 오래 걸리는 요청</td><td>스트리밍 사용, 처리 시간 단축 (9.1절)</td></tr>
+      <tr><td>413 / 업로드 실패</td><td>파일 크기</td><td>100MB 이하로 분할</td></tr>
+      <tr><td>PIN 메일이 오지 않음</td><td>One-time PIN 로그인 방법 추가 여부, 스팸함</td><td>8장 1단계 확인</td></tr>
+      <tr><td>무한 리디렉션 / HTTPS 오류</td><td>오리진의 HTTPS 강제 설정</td><td>Service URL을 오리진에 맞게 조정 (7.2절 참고)</td></tr>
+      <tr><td>가끔씩 접속이 끊김</td><td>PC 절전, 자동 업데이트 재부팅</td><td>절전 해제, cloudflared 자동 시작 확인</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 12장 -->
+<section class="ch" id="ch12">
+  <p class="ch-label">CHAPTER 12</p>
+  <h2>자주 묻는 질문</h2>
+  <div class="tbl"><table>
+    <thead><tr><th style="width:34%">질문</th><th>답변</th></tr></thead>
+    <tbody>
+      <tr><td>공유기 포트포워딩을 해야 하나요?</td><td>아니요. cloudflared가 밖으로 나가는 연결만 쓰므로 공유기 설정이 필요 없습니다.</td></tr>
+      <tr><td>집 IP가 바뀌면 다시 설정해야 하나요?</td><td>아니요. 주소가 Tunnel에 연결되어 있어 집 IP와 관계없습니다.</td></tr>
+      <tr><td>도메인 없이도 되나요?</td><td>임시 주소(Quick Tunnel)는 됩니다. 고정 주소와 Access를 쓰려면 Cloudflare에 연결된 도메인이 필요합니다.</td></tr>
+      <tr><td>회선 속도는 어떻게 되나요?</td><td>집 인터넷의 업로드 속도가 상한입니다. 방문자가 받는 속도는 집 회선의 업로드 대역을 넘을 수 없습니다.</td></tr>
+      <tr><td>Cloudflare가 내 데이터를 볼 수 있나요?</td><td>구조상 앞단에서 HTTPS가 풀렸다가 다시 암호화됩니다. 종단 간 암호화가 필요한 데이터는 13장의 Tailscale 방식을 검토하십시오.</td></tr>
+      <tr><td>업무용으로 써도 되나요?</td><td>Zero Trust 무료 요금제는 50명 미만 팀을 대상으로 하므로, 소규모 업무용도 범위에 들어갑니다. 규모가 커지면 유료 요금제를 쓰면 됩니다.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 13장 -->
+<section class="ch" id="ch13">
+  <p class="ch-label">CHAPTER 13</p>
+  <h2>참고: Tailscale과 비교</h2>
+  <p class="sub">둘 다 "포트를 열지 않고 외부에서 접속"하게 해 주지만, 목적과 구조가 다릅니다. 상세 내용은 별도 문서 「Tailscale_사용가이드」를 참고하십시오.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>구분</th><th>Cloudflare Tunnel + Access</th><th>Tailscale</th></tr></thead>
+    <tbody>
+      <tr><td><b>기본 목적</b></td><td>서비스를 <b>도메인 주소로 공개</b>하고, 필요하면 로그인 관문 설치</td><td>내 기기들을 하나의 <b>사설망</b>으로 연결</td></tr>
+      <tr><td><b>접속하는 사람의 준비</b></td><td>브라우저만 있으면 됨 (유형 D는 클라이언트 필요)</td><td>기기마다 Tailscale 앱 설치·로그인 (Funnel 공개 주소는 예외)</td></tr>
+      <tr><td><b>포트포워딩·공인 IP</b></td><td>불필요</td><td>불필요</td></tr>
+      <tr><td><b>주소</b></td><td>내 도메인 (<code>llm.example.com</code>)</td><td>사설 IP·기기 이름, 공개 시 <code>이름.ts.net</code></td></tr>
+      <tr><td><b>데이터 경로·암호화</b></td><td>Cloudflare를 거치며, 앞단에서 HTTPS가 풀렸다가 다시 암호화됨</td><td>기기끼리 직접 연결, 종단 간 암호화 (중계 서버도 복호화 불가)</td></tr>
+      <tr><td><b>적합한 프로토콜</b></td><td>웹(HTTP/HTTPS) 중심. RDP·SSH는 브라우저 방식 제공</td><td>모든 TCP/UDP (SSH, RDP, DB, SMB 등)</td></tr>
+      <tr><td><b>도메인 필요</b></td><td>필요 (임시 주소 제외)</td><td>불필요</td></tr>
+      <tr><td><b>무료 범위</b></td><td>Tunnel 무료, Access 50명 미만 무료 (업무용 가능)</td><td>Personal 6명까지 무료 (비상업용만)</td></tr>
+      <tr><td><b>주요 제한</b></td><td>업로드 100MB, 응답 시간 제한 (무료 기준)</td><td>Funnel은 베타, 대역폭 제한, 포트 443·8443·10000만</td></tr>
+      <tr><td><b>보안 부가 기능</b></td><td>DDoS 방어, WAF, 캐시, HTTPS 자동</td><td>기기·사용자 단위 접근 정책, Tailscale SSH</td></tr>
+    </tbody>
+  </table></div>
+  <h3>13.1 선택 기준</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>이런 경우</th><th>권장</th></tr></thead>
+    <tbody>
+      <tr><td>여러 사람이 <b>브라우저로</b> 내 웹 서비스를 써야 함 (로컬 LLM 웹 UI, 블로그, 대시보드)</td><td><b>Cloudflare</b></td></tr>
+      <tr><td><b>내 도메인 주소</b>로 서비스하고 싶음</td><td><b>Cloudflare</b></td></tr>
+      <tr><td>나 혼자 또는 소수가 <b>여러 기기·프로토콜</b>로 관리 접속 (SSH, RDP, DB, 파일 공유)</td><td><b>Tailscale</b></td></tr>
+      <tr><td>데이터가 <b>제3자 서버에서 복호화되면 안 됨</b></td><td><b>Tailscale</b></td></tr>
+      <tr><td>공개 서비스와 관리 접속이 <b>둘 다</b> 필요</td><td><b>함께 사용:</b> 웹 공개는 Cloudflare, 관리용 SSH·RDP는 Tailscale</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 참고 -->
+<section class="ch" id="refs">
+  <p class="ch-label">REFERENCES</p>
+  <h2>참고 자료·변경이력</h2>
+  <h3>공식 문서 (그림·상세 설명)</h3>
+  <ul class="refs">
+    <li><a href="https://developers.cloudflare.com/tunnel/">Cloudflare Tunnel — 개요·동작 방식 (그림 1-1, 3-1의 근거)</a></li>
+    <li><a href="https://developers.cloudflare.com/tunnel/concepts/">Tunnel concepts — 나가는 연결 구조, Quick Tunnel</a></li>
+    <li><a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/get-started/create-remote-tunnel/">Create a remotely-managed tunnel — 대시보드 생성 절차 (7장)</a></li>
+    <li><a href="https://developers.cloudflare.com/cloudflare-one/applications/configure-apps/self-hosted-apps/">Self-hosted applications — Access 애플리케이션 (그림 3-2, 8장)</a></li>
+    <li><a href="https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/">One-time PIN login</a></li>
+    <li><a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/use-cases/rdp/rdp-browser/">Connect to RDP in a browser (9.3절)</a></li>
+    <li><a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/private-net/cloudflared/">Connect private networks with cloudflared (유형 D)</a></li>
+    <li><a href="https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-524/">Error 524 — 응답 시간 제한</a> · <a href="https://developers.cloudflare.com/workers/platform/limits/">요청 크기 제한</a></li>
+    <li><a href="https://developers.cloudflare.com/registrar/">Cloudflare Registrar</a> · <a href="https://www.cloudflare.com/plans/sase-zero-trust/">Zero Trust 요금</a></li>
+  </ul>
+  <p style="font-size:13px;color:var(--muted)">본문 그림은 공식 문서의 설명을 바탕으로 작성자가 다시 그린 개념도입니다. 공식 원본 그림은 위 링크에서 볼 수 있습니다.</p>
+  <h3>변경이력</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>버전</th><th>일자</th><th>변경 내용</th><th>작성</th></tr></thead>
+    <tbody><tr><td>v1.0</td><td>2026.12.06</td><td>최초 작성 (홈 서버·로컬 LLM 관점 범용 매뉴얼, 13장 Tailscale 비교 포함)</td><td>강현광</td></tr></tbody>
+  </table></div>
+</section>
+
+<footer>작성자 강현광 (㈜엔이에스) · 본 매뉴얼은 2026년 12월 기준 Cloudflare 공식 문서를 근거로 작성했습니다. 메뉴 이름·요금·제한 값은 바뀔 수 있으니 공식 사이트에서 최신 내용을 확인하십시오.</footer>
+</main>
+</div>
+</body>
+</html>

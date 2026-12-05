@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기술 가이드 매뉴얼 모음</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1E2B3A;--muted:#5B6875;--line:#D5DBE1;--wash:#F2F4F6;--blue:#2E5B88;--blue-soft:#E6EEF6;
+--font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);color:var(--ink);background:#fff;line-height:1.7}
+main{max-width:860px;margin:0 auto;padding:56px 24px 80px}
+header{border-bottom:3px solid var(--ink);padding-bottom:24px;margin-bottom:32px}
+.org{color:var(--blue);font-weight:600;font-size:14px;margin:0 0 10px}
+h1{font-size:32px;margin:0 0 10px;letter-spacing:-.02em}
+.lead{color:var(--muted);margin:0}
+.list{display:grid;gap:16px}
+a.card{display:block;border:1px solid var(--line);border-radius:6px;padding:20px 22px;text-decoration:none;color:inherit;transition:border-color .15s,background .15s}
+a.card:hover,a.card:focus-visible{border-color:var(--blue);background:var(--blue-soft);outline:none}
+.card h2{font-size:19px;margin:0 0 4px}
+.card .meta{font-size:12.5px;color:var(--blue);font-weight:600;margin-bottom:8px}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.tags{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:12px;background:var(--wash);border-radius:3px;padding:1px 8px;color:var(--muted)}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="org">네트워크 원격 접속 기술 매뉴얼</p>
+  <h1>기술 가이드 매뉴얼 모음</h1>
+  <p class="lead">공식 문서를 근거로 정리한 설치·운영 매뉴얼입니다. 문서를 선택하면 바로 열립니다.</p>
+</header>
+<div class="list">
+  <a class="card" href="./cloudeflare_사용메뉴얼.html">
+    <div class="meta">v1.0 · 2026.12.06</div>
+    <h2>Cloudflare 사용 매뉴얼</h2>
+    <p>집 PC의 웹 서버·개인 클라우드·로컬 LLM을 공유기 포트 개방 없이 내 도메인으로 안전하게 공개하는 방법 (Tunnel, Access, 브라우저 원격 데스크톱)</p>
+    <div class="tags"><span>Cloudflare Tunnel</span><span>Access</span><span>홈 서버</span><span>로컬 LLM</span></div>
+  </a>
+  <a class="card" href="./Tailscale_사용가이드.html">
+    <div class="meta">v2.1 · 2026.12.06</div>
+    <h2>Tailscale 사용 가이드</h2>
+    <p>흩어진 PC·서버·현장 장비를 WireGuard 기반 사설망으로 묶어 원격 접속하는 방법 (서브넷 라우터, 접근 정책, 운영)</p>
+    <div class="tags"><span>Tailscale</span><span>WireGuard</span><span>메시 VPN</span><span>원격 유지보수</span></div>
+  </a>
+</div>
+<footer>작성자 강현광 (㈜엔이에스) · 각 문서의 요금·메뉴 이름은 작성 시점 기준이므로 공식 사이트에서 최신 내용을 확인하십시오.</footer>
+</main>
+</body>
+</html>
